@@ -1,0 +1,3390 @@
+<!DOCTYPE html>
+<!--
+  Favorites Editor for OnionOS - v1.0
+  A single-file, offline editor for favourite.json and favourite-folders.json.
+
+  Copyright (C) 2026 robcodedev, https://github.com/robcodedev
+
+  This program is free software: you can redistribute it and/or modify it 
+  under the terms of the GNU General Public License, version 3 only, as 
+  published by the Free Software Foundation.
+
+  This program is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+  PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along with this
+  program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Favorites Editor - OnionOS</title>
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="version" content="1.0">
+<meta name="description" content="Offline editor for OnionOS favourite.json and favourite-folders.json.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzE1MWEyMyIvPjxyZWN0IHg9IjEuMjUiIHk9IjEuMjUiIHdpZHRoPSIyOS41IiBoZWlnaHQ9IjI5LjUiIHJ4PSI2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyYTMzNDEiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTE2IDYuNmwyLjk0IDUuOTYgNi41OC45Ni00Ljc2IDQuNjQgMS4xMiA2LjU1TDE2IDIxLjYybC01Ljg4IDMuMDkgMS4xMi02LjU1LTQuNzYtNC42NCA2LjU4LS45NnoiIGZpbGw9IiNmMGE5M2IiLz48L3N2Zz4=">
+<style>
+:root{
+  --bg:#0c0f14; --bg2:#11151d; --panel:#151a23; --panel2:#1a2029; --raise:#202733;
+  --line:#242c39; --line2:#1c232e;
+  --tx:#e7eaf0; --dim:#98a1b2; --faint:#69728a;
+  --fav:#f0a93b; --dir:#8f7bff; --ok:#31d5a8; --bad:#ff6b73; --warn:#ffc861;
+  --selbg:#1f3350; --selline:#3d6096;
+  --ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono","Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --r:9px; --rs:6px;
+  --row:34px; --sysH:43px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--tx); font-family:var(--ui); font-size:13.5px; line-height:1.45;
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+  background-image:radial-gradient(1100px 620px at 78% -12%,#1a2131 0%,transparent 62%);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-thumb{background:#2a323f;border:3px solid transparent;background-clip:content-box;border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:#3a4557;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--dir);outline-offset:1px}
+
+.k{font:600 10px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--faint)}
+.mono{font-family:var(--mono)}
+.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hide{display:none!important}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:var(--rs);
+  background:var(--raise);border:1px solid var(--line);color:var(--tx);font-size:12.5px;font-weight:500;
+  transition:background .12s,border-color .12s,transform .06s;white-space:nowrap}
+.btn:hover{background:#28313f;border-color:#33405a}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.36;pointer-events:none}
+.btn.pri{background:linear-gradient(180deg,#f5b34d,#e39a25);color:#241a06;border-color:#c8871c;font-weight:650}
+.btn.pri:hover{background:linear-gradient(180deg,#ffc264,#eda631)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--dim)}
+.btn.ghost:hover{background:var(--panel2);color:var(--tx)}
+.btn.danger:hover{background:#3a1f26;border-color:#6e3038;color:#ffb3b8}
+.btn.sm{height:26px;padding:0 9px;font-size:12px}
+.btn.ico{width:30px;padding:0;justify-content:center}
+.btn.sm.ico{width:26px}
+.btn.sm.ico svg{display:block}
+.vsep{width:1px;height:17px;background:var(--line);margin:0 3px;flex:0 0 auto}
+.btn.wide{width:100%;justify-content:flex-start;height:auto;min-height:32px;padding:7px 11px;
+  white-space:normal;text-align:left;line-height:1.35;align-items:center}
+.btn.wide>svg{flex:0 0 auto}
+.btn.sm>svg{flex:0 0 auto;margin-right:-1px}
+.btn.sm>span{overflow:hidden;text-overflow:ellipsis}
+
+.inp{position:relative;display:flex;align-items:center;width:100%}
+.inp>.field{flex:1 1 auto;min-width:0;padding-right:28px}
+.clr{position:absolute;right:5px;top:0;bottom:0;margin:auto 0;width:20px;height:20px;
+  border-radius:5px;display:none;place-items:center;color:var(--faint);transition:background .12s,color .12s}
+.inp.has>.clr{display:grid}
+.clr:hover{background:var(--raise);color:var(--tx)}
+.clr svg{display:block;width:12px;height:12px}
+.field{height:30px;padding:0 10px;border-radius:var(--rs);background:#0e1218;border:1px solid var(--line);
+  color:var(--tx);width:100%;transition:border-color .12s}
+.field:focus{border-color:#3f5478;outline:none}
+.field::placeholder{color:var(--faint)}
+select.field{padding-right:6px;cursor:pointer}
+textarea.field{height:auto;padding:8px 10px;font-family:var(--mono);font-size:12px;resize:vertical}
+
+/* ---------- layout ---------- */
+#app{display:grid;grid-template-rows:auto auto 1fr auto;height:100dvh}
+
+header{display:flex;align-items:center;gap:14px;padding:9px 14px;background:rgba(17,21,29,.9);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:baseline;gap:9px;flex-shrink:0}
+.brand b{font-size:14.5px;font-weight:680;letter-spacing:-.015em}
+.brand .k{padding-bottom:1px}
+#burger{display:none}
+.hstat{display:flex;gap:2px;align-items:center;margin-left:2px;overflow:hidden}
+.chip{display:flex;align-items:baseline;gap:5px;padding:3px 9px;border-radius:99px;background:var(--panel2);
+  border:1px solid var(--line2);font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap;
+  transition:background .12s,border-color .12s}
+.chip:disabled{opacity:1}
+.chip.act{cursor:pointer}
+.chip.act:hover{background:var(--raise);border-color:#39445a;color:var(--tx)}
+.chip b{color:var(--tx);font-weight:600;font-size:11.5px}
+.spacer{flex:1}
+.hact{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.dirty{width:6px;height:6px;border-radius:99px;background:var(--fav);box-shadow:0 0 0 3px rgba(240,169,59,.16)}
+
+/* ---------- system rail (signature) ---------- */
+#rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;padding:8px 14px;
+  background:var(--bg2);border-bottom:1px solid var(--line);align-content:start;position:relative}
+#rail.clamped{max-height:calc(var(--sysH)*2 + 6px + 8px + 30px);overflow:hidden}
+#rail.clamped::after{content:"";position:absolute;left:0;right:0;bottom:30px;height:15px;pointer-events:none;
+  background:linear-gradient(transparent,var(--bg2))}
+.sys{position:relative;height:var(--sysH);padding:6px 10px 7px;border-radius:8px;text-align:left;overflow:hidden;
+  background:var(--panel);border:1px solid var(--line2);transition:border-color .12s,background .12s}
+#rail .more{position:absolute;left:14px;right:14px;bottom:5px;height:20px;z-index:2;
+  display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;
+  font:600 10px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+  background:var(--panel);border:1px solid var(--line2);
+  transition:color .12s,background .12s,border-color .12s}
+#rail .more:hover{color:var(--tx);background:var(--panel2);border-color:#333e52}
+#rail .more svg{width:11px;height:11px;flex:0 0 auto}
+#rail.hasmore{padding-bottom:30px}
+.sys:hover{background:var(--panel2);border-color:#333e52}
+.sys[aria-pressed="true"]{border-color:var(--fav);background:#221b10}
+.sys .n{display:flex;align-items:center;gap:5px;font:650 11.5px var(--mono);letter-spacing:.06em;color:var(--tx)}
+.sys .c{font:400 10.5px var(--mono);color:var(--faint);margin-top:1px}
+.sys .c em{font-style:normal;color:var(--fav)}
+.sys .bar{position:absolute;left:0;bottom:0;height:2px;background:var(--fav);border-radius:0 2px 2px 0;
+  transition:width .3s cubic-bezier(.2,.8,.3,1)}
+.dot{width:6px;height:6px;border-radius:99px;flex:0 0 auto}
+.dot.ok{background:var(--ok)} .dot.no{background:var(--bad)} .dot.na{background:#3b4453}
+
+/* ---------- body ---------- */
+#body{display:grid;grid-template-columns:272px 1fr;min-height:0}
+#side{display:flex;flex-direction:column;min-height:0;background:var(--bg2);border-right:1px solid var(--line)}
+.tabs{display:flex;gap:2px;padding:8px 8px 0}
+.tab{flex:1;height:28px;border-radius:var(--rs) var(--rs) 0 0;font:600 11px/1 var(--mono);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--line)}
+.tab[aria-selected="true"]{color:var(--tx);background:var(--panel);border:1px solid var(--line);border-bottom-color:var(--panel)}
+.pane{flex:1;min-height:0;overflow:auto;padding:10px}
+.pane.stack{display:flex;flex-direction:column;gap:9px}
+.grp{border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);padding:9px}
+.grp>.k{display:block;margin-bottom:8px}
+.grp .btn.wide+.btn.wide{margin-top:5px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+
+/* ---------- tree ---------- */
+.tree{display:flex;flex-direction:column;gap:1px}
+.tn{display:flex;align-items:center;gap:6px;height:29px;padding:0 7px;border-radius:var(--rs);
+  color:var(--dim);text-align:left;width:100%;transition:background .1s}
+.tn:hover{background:var(--panel2);color:var(--tx)}
+.tn[aria-current="true"]{background:var(--selbg);color:var(--tx);box-shadow:inset 0 0 0 1px var(--selline)}
+.tn.dropinto{background:#1d3b2f;box-shadow:inset 0 0 0 1px var(--ok)}
+.tn.dragging{opacity:.4}
+.tn[draggable="true"]{cursor:grab}
+.cr.dropinto{background:#1d3b2f;box-shadow:inset 0 0 0 1px var(--ok)}
+.tn .tw{width:14px;height:14px;flex:0 0 auto;display:grid;place-items:center;color:var(--faint);font-size:9px}
+.tn .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.tn .ct{font:400 10.5px var(--mono);color:var(--faint)}
+.tn svg{flex:0 0 auto}
+
+/* ---------- main ---------- */
+#main{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--bg)}
+#crumbs{display:flex;align-items:center;gap:5px;padding:9px 12px;border-bottom:1px solid var(--line2);
+  flex-wrap:wrap;min-height:44px}
+.cr{padding:3px 8px;border-radius:var(--rs);color:var(--dim);font-size:12.5px;transition:background .1s}
+.cr:hover{background:var(--panel2);color:var(--tx)}
+.cr.now{color:var(--tx);font-weight:600}
+.crsep{color:#39414f}
+#mtool{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+#mtool .search{flex:1;max-width:340px}
+.search{position:relative;display:flex;align-items:center;width:100%}
+/* scoped to .sicon so it can never catch the clear button's own svg */
+.search>.sicon{position:absolute;left:9px;top:0;bottom:0;margin:auto 0;width:15px;height:15px;z-index:1;
+  display:grid;place-items:center;color:var(--dim);pointer-events:none}
+.search>.sicon svg{display:block;width:15px;height:15px}
+.search:focus-within>.sicon{color:var(--tx)}
+.search .field{padding-left:30px}
+
+#list{flex:1;overflow-y:scroll;overflow-x:hidden;padding:6px 10px 24px;overscroll-behavior:contain}
+.sect{display:flex;align-items:center;gap:8px;padding:11px 4px 5px}
+.sect .line{flex:1;height:1px;background:var(--line2)}
+
+.it{display:flex;align-items:center;gap:9px;height:var(--row);padding:0 8px 0 5px;border-radius:var(--rs);
+  border:1px solid transparent;position:relative;user-select:none;cursor:default}
+.it:hover{background:var(--panel)}
+.it.sel{background:var(--selbg);border-color:var(--selline)}
+.it.cut{opacity:.4}
+.it.dropinto{background:#1d3b2f;border-color:var(--ok)}
+.it.dragging{opacity:.35}
+.it .hnd{width:14px;color:#3f4757;cursor:grab;display:grid;place-items:center;flex:0 0 auto}
+.it:hover .hnd{color:var(--faint)}
+.it .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .pth{font:400 11px var(--mono);color:var(--faint);max-width:38%;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;direction:rtl;text-align:right}
+.it .tag{font:600 10px var(--mono);letter-spacing:.08em;padding:2px 6px;border-radius:4px;background:#212836;
+  color:var(--dim);flex:0 0 auto}
+.it .acts{display:none;gap:1px;flex:0 0 auto}
+.btn.tiny{width:24px;height:24px;padding:0;justify-content:center;border-radius:5px}
+.btn.tiny svg{display:block}
+.it:hover .acts,.it.sel .acts{display:flex}
+.it .cnt{font:400 11px var(--mono);color:var(--faint);flex:0 0 auto}
+.it.fold .lbl{color:#cfc6ff}
+.it.stale .lbl{color:var(--bad)}
+.dropline{position:fixed;display:none;height:2px;z-index:75;pointer-events:none;border-radius:2px;
+  background:var(--fav);box-shadow:0 0 7px rgba(240,169,59,.55)}
+.dropline:before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:99px;
+  background:var(--fav)}
+.dropzone{border-radius:var(--rs);margin-top:4px}
+.dropzone.dropinto{background:#16241f;box-shadow:inset 0 0 0 1px var(--ok)}
+
+/* ---------- library ---------- */
+.lib{display:flex;flex-direction:column;gap:6px;height:100%}
+.lrow{display:flex;align-items:center;gap:7px;height:30px;padding:0 6px 0 3px;border-radius:var(--rs);
+  cursor:default;user-select:none;border:1px solid transparent}
+.lrow:hover{background:var(--panel2)}
+.lrow.sel{background:var(--selbg);border-color:var(--selline)}
+.lrow.dragging{opacity:.4}
+.lrow .nm{cursor:grab}
+#list.dropinto{box-shadow:inset 0 0 0 1px var(--ok);border-radius:var(--rs)}
+.lrow .st{width:21px;height:21px;flex:0 0 auto;color:#414b5d;border-radius:4px;cursor:pointer;
+  display:grid;place-items:center;transition:background .12s,color .12s}
+.lrow .st:hover{background:var(--raise);color:var(--fav)}
+.lrow.on .st{color:var(--fav)}
+.lrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+
+/* ---------- status ---------- */
+footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;row-gap:2px;padding:6px 14px;background:var(--bg2);
+  border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--faint);overflow:hidden}
+footer b{color:var(--dim);font-weight:500}
+.bad{color:var(--bad)} .okc{color:var(--ok)} .warnc{color:var(--warn)} .favc{color:var(--fav)}
+
+/* ---------- drop screen ---------- */
+#drop{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--bg);z-index:40;
+  background-image:radial-gradient(900px 520px at 50% 0%,#1a2233 0%,transparent 60%)}
+.dcard{width:min(720px,100%);text-align:center}
+.masthead{display:flex;align-items:center;justify-content:center;gap:13px;margin-bottom:22px}
+.masthead .mark{width:46px;height:46px;flex:0 0 auto;display:grid;place-items:center;border-radius:12px;
+  background:linear-gradient(160deg,#232b39,#151a23);border:1px solid var(--line);
+  box-shadow:0 6px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.045)}
+.masthead .mtx{text-align:left}
+.masthead h1{font-size:27px;font-weight:700;letter-spacing:-.028em;line-height:1.05;
+  background:linear-gradient(180deg,#fff,#b8c0cf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.masthead p{font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-top:5px}
+.masthead .sep{padding:0 6px;color:#3b4453}
+.masthead .ver{font:600 10px var(--mono);letter-spacing:.08em;color:var(--faint);-webkit-text-fill-color:var(--faint);
+  vertical-align:middle;margin-left:10px;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:var(--panel)}
+.dz h2{font-size:21px;font-weight:650;letter-spacing:-.015em;margin-bottom:7px}
+.dbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.req{margin-top:14px;padding:11px 14px;border-radius:var(--r);text-align:left;font-size:12.5px;color:var(--dim);
+  background:var(--panel);border:1px solid var(--line2);border-left:2px solid var(--warn);line-height:1.55}
+.req b{color:var(--tx);font-weight:620}
+.req code{color:var(--dim);background:var(--bg2);padding:1px 5px;border-radius:4px;border:1px solid var(--line2)}
+.dz{border:1.5px dashed #313b4d;border-radius:16px;padding:44px 28px;background:rgba(21,26,35,.6);
+  transition:border-color .15s,background .15s,transform .15s}
+.dz.hot{border-color:var(--fav);background:#1d1a12;transform:scale(1.01)}
+.dz p{color:var(--dim);max-width:52ch;margin:0 auto 18px}
+.cart{width:76px;height:76px;margin:0 auto 18px;border-radius:10px;border:1px solid var(--line);
+  background:linear-gradient(160deg,#232b39,#161b24);display:grid;place-items:center;position:relative}
+.cart:after{content:"";position:absolute;bottom:9px;left:22px;right:22px;height:3px;border-radius:2px;
+  background:repeating-linear-gradient(90deg,#3d4759 0 3px,transparent 3px 6px)}
+.dhint{margin-top:20px;display:flex;flex-direction:column;gap:6px;align-items:center;
+  font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.dhint code{color:var(--dim);background:var(--panel);padding:1px 6px;border-radius:4px;border:1px solid var(--line2)}
+.dsteps{margin:18px auto 0;max-width:440px;text-align:left;display:flex;flex-direction:column;gap:7px}
+.dstep{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--dim)}
+.dstep i{font:600 10px/16px var(--mono);width:16px;height:16px;border-radius:99px;background:var(--panel2);
+  color:var(--faint);text-align:center;flex:0 0 auto;font-style:normal;margin-top:1px}
+
+/* ---------- modal ---------- */
+.mask{position:fixed;inset:0;background:rgba(6,8,12,.72);z-index:60;display:grid;place-items:center;padding:20px;
+  backdrop-filter:blur(3px)}
+.modal{width:min(660px,100%);max-height:86dvh;display:flex;flex-direction:column;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden}
+.modal header{background:transparent;border-bottom:1px solid var(--line2);padding:13px 16px;backdrop-filter:none}
+.modal header h2{font-size:15px;font-weight:640;letter-spacing:-.01em}
+.mbody{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line2);
+  background:var(--bg2)}
+label.f{display:flex;flex-direction:column;gap:5px}
+label.f .k{display:flex;justify-content:space-between;align-items:baseline}
+.bytes{font:400 10px var(--mono);color:var(--faint);letter-spacing:0}
+.bytes.over{color:var(--bad)}
+.opt{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border:1px solid var(--line2);
+  border-radius:var(--r);cursor:pointer;background:var(--bg2);transition:border-color .12s}
+.opt:hover{border-color:#37415a}
+.opt input{margin-top:3px;accent-color:var(--fav);outline: none;}
+.opt .t{font-weight:600;font-size:13px}
+.opt .d{color:var(--dim);font-size:12px;margin-top:2px}
+.rep{display:flex;flex-direction:column;gap:1px;font-size:12.5px}
+.rep div{display:flex;gap:8px;padding:5px 8px;border-radius:5px;align-items:baseline}
+.rep div:nth-child(odd){background:var(--bg2)}
+.rep .ic{font-family:var(--mono);flex:0 0 auto}
+.rep .ms{color:var(--dim);font-family:var(--mono);font-size:11px;margin-left:auto;flex:0 0 auto}
+.note{font-size:12px;color:var(--dim);background:var(--bg2);border:1px solid var(--line2);
+  border-left:2px solid var(--warn);border-radius:var(--rs);padding:9px 11px;white-space: pre-wrap;}
+.note.err{border-left-color:var(--bad)}
+.note.ok{border-left-color:var(--ok)}
+
+/* ---------- context menu ---------- */
+.menu{position:fixed;z-index:70;min-width:224px;max-height:78dvh;overflow:auto;padding:5px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:11px;
+  box-shadow:0 20px 54px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.25);animation:mpop .12s ease-out}
+@keyframes mpop{from{opacity:0;transform:translateY(-3px) scale(.985)}}
+.mi.hassub.open{background:var(--selbg)}
+.mi .hint svg{display:block}
+.mi{display:flex;align-items:center;gap:9px;height:29px;padding:0 9px;width:100%;text-align:left;
+  border-radius:6px;color:var(--tx);font-size:12.8px}
+.mi:hover{background:var(--selbg)}
+.mi[disabled]{opacity:.34;pointer-events:none}
+.mi.danger:hover{background:#3a1f26;color:#ffb3b8}
+.mi .ic{width:14px;height:14px;flex:0 0 auto;color:var(--faint);display:grid;place-items:center}
+.mi:hover .ic{color:var(--tx)}
+.mi .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mi .hint{margin-left:auto;font:400 10.5px var(--mono);color:var(--faint);flex:0 0 auto;
+  display:flex;align-items:center}
+.msep{height:1px;background:var(--line2);margin:4px 7px}
+.mtitle{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+  padding:6px 9px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- artwork ---------- */
+.pop{position:fixed;display:none;z-index:78;pointer-events:none;width:196px;padding:7px;border-radius:11px;
+  background:var(--panel2);border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.62)}
+.pop.text{width:auto;min-width:186px;max-width:340px;padding:8px 10px}
+.pop .det{font:400 10.5px/1.55 var(--mono);color:var(--faint);padding:2px 3px 0;word-break:break-all;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pop .det.warnc{color:var(--warn)}
+.pop .det.bad{color:var(--bad)}
+.pop .box{width:180px;height:180px;border-radius:7px;background:var(--bg2);overflow:hidden;
+  display:grid;place-items:center}
+.pop img{max-width:100%;max-height:100%;object-fit:contain;display:block;image-rendering:auto}
+.noimg{font:600 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);
+  text-align:center;padding:0 12px;line-height:1.6}
+.pop .cap{display:flex;gap:7px;align-items:baseline;padding:7px 3px 2px}
+.pop.text .cap{padding-top:0}
+.pop .cap b{flex:1;min-width:0;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop .cap span{flex:0 0 auto;font:600 9.5px var(--mono);letter-spacing:.08em;color:var(--faint)}
+.imgfield{display:flex;gap:11px;align-items:flex-start}
+.imgfield .thumb{width:94px;height:94px;flex:0 0 auto;border-radius:var(--rs);overflow:hidden;
+  border:1px solid var(--line);background:var(--bg2);display:grid;place-items:center}
+.imgfield .thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.imgfield .imgcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+
+#toasts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:80;display:flex;
+  flex-direction:column;gap:7px;align-items:center;pointer-events:none}
+.toast{background:var(--raise);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:12.5px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pop .22s cubic-bezier(.2,.9,.3,1)}
+.toast.err{border-color:#6e3038;background:#2c1a1f}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+
+@media (max-width:880px){
+  #body{grid-template-columns:1fr}
+  #side{position:absolute;left:0;top:0;bottom:0;width:280px;z-index:30;transform:translateX(-100%);
+    transition:transform .2s;box-shadow:20px 0 50px rgba(0,0,0,.5)}
+  #side.open{transform:none}
+  .it .pth{display:none}
+  #burger{display:inline-flex!important}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app" class="hide">
+  <header>
+    <button id="burger" class="btn ico ghost" title="Menu">☰</button>
+    <div class="brand"><b>Favorites Editor</b><span class="k">OnionOS</span></div>
+    <div class="hstat" id="hstat"></div>
+    <div class="spacer"></div>
+    <div class="hact">
+      <span id="dirtyDot" class="dirty hide" title="Unsaved changes"></span>
+      <button id="bUndo" class="btn ico ghost" title="Undo (Ctrl+Z)">↶</button>
+      <button id="bRedo" class="btn ico ghost" title="Redo (Ctrl+Shift+Z)">↷</button>
+      <button id="bRescan" class="btn sm ico" title="Re-read the folder from disk">↻</button>
+      <button id="bCheck" class="btn sm">Check</button>
+      <button id="bSave" class="btn pri sm">Save…</button>
+    </div>
+  </header>
+  <div id="rail"></div>
+  <div id="body">
+    <aside id="side">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-pane="pFolders">Folders</button>
+        <button class="tab" role="tab" aria-selected="false" data-pane="pLibrary">Library</button>
+        <button class="tab" role="tab" aria-selected="false" data-pane="pTools">Tools</button>
+      </div>
+      <div class="pane" id="pFolders"></div>
+      <div class="pane hide" id="pLibrary"></div>
+      <div class="pane stack hide" id="pTools"></div>
+    </aside>
+    <section id="main">
+      <div id="crumbs"></div>
+      <div id="mtool"></div>
+      <div id="list"></div>
+    </section>
+  </div>
+  <footer id="status"></footer>
+</div>
+
+<div id="drop">
+  <div class="dcard">
+    <div class="masthead">
+      <div class="mark">
+        <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 5.4l3.2 6.5 7.2 1.05-5.2 5.07 1.23 7.16L16 21.8l-6.45 3.38 1.23-7.16-5.2-5.07 7.2-1.05z"
+                fill="#f0a93b"/>
+        </svg>
+      </div>
+      <div class="mtx">
+        <h1>Favorites&nbsp;Editor<span class="ver">v1.0</span></h1>
+        <p>For OnionOS<span class="sep">·</span>offline<span class="sep">·</span>no data uploaded</p>
+      </div>
+    </div>
+
+    <div class="dz" id="dz">
+      <div class="cart">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f0a93b" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      </div>
+      <h2>Drop your <span class="mono" style="color:var(--fav)">Roms</span> folder here</h2>
+      <p>Nothing is uploaded and no file is touched until you press Save.</p>
+      <div class="dbtns">
+        <button class="btn pri" id="bPick">Choose folder…</button>
+        <button class="btn" id="bPickAlt" title="Copies the files into the page instead of opening the folder. Use this if the picker above is blocked.">Read-only fallback</button>
+      </div>
+      <input type="file" id="fPick" webkitdirectory directory multiple class="hide">
+      <div class="dsteps">
+        <div class="dstep"><i>1</i><span>Switch the handheld off and put its SD card into this computer.</span></div>
+        <div class="dstep"><i>2</i><span>Drop <code class="mono">/mnt/SDCARD/Roms</code> — the folder holding <code class="mono">favourite.json</code> and one folder per system.</span></div>
+      </div>
+    </div>
+
+    <div class="req">
+      <b>Stock OnionOS reads only <code class="mono">favourite.json</code>.</b> Removing, renaming and adding games
+      change that file, so they apply on any build. Folders live in <code class="mono">favourite-folders.json</code>, which stock
+      ignores entirely — they need a MainUI patched for favorites folders. Ordering can go either way: leave
+      <em>Write the display order into favourite.json</em> ticked at save time and your sorting applies on stock too.
+    </div>
+
+    <div class="dhint">
+      <span id="dcap">Reads <code>favourite.json</code>, <code>favourite-folders.json</code>, each <code>*_cache6.db</code> and the box art in the <code>Imgs</code> folders.</span>
+      <span id="dmode"></span>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<script>
+"use strict";
+/* ============================ 0. small helpers ============================ */
+const $ = s => document.querySelector(s);
+const el = (t, c, txt) => { const n = document.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = txt; return n; };
+const ENC = new TextEncoder(), DEC = new TextDecoder('utf-8', { fatal: false });
+const bytes = s => ENC.encode(s == null ? '' : String(s)).length;
+const fmtBytes = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KiB' : (n / 1048576).toFixed(2) + ' MiB';
+const COLL = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base', usage: 'sort' });       // uses locale-dependent Intl.Collator, as the README explains
+const COLL_CS = new Intl.Collator(undefined, { numeric: true, sensitivity: 'variant', usage: 'sort' }); // case matters
+const nameCmp = (x, y) => (UI.sortCase ? COLL_CS : COLL).compare(x, y);
+const CTRL = /[\u0000-\u001f\u007f]/;
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const clone = o => (typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
+const uniq = a => Array.from(new Set(a));
+
+// Wraps an input so it carries a clear button; returns the wrapper to append.
+function clearable(input, onClear) {
+  const wrap = el('div', 'inp');
+  wrap.appendChild(input);
+  const b = el('button', 'clr'); b.type = 'button'; b.tabIndex = -1;
+  b.title = 'Clear'; b.setAttribute('aria-label', 'Clear'); b.innerHTML = ICO.x;
+  b.onmousedown = e => e.preventDefault();               // don't steal focus from the field
+  b.onclick = () => {
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus(); if (onClear) onClear();
+  };
+  wrap.appendChild(b);
+  const sync = () => wrap.classList.toggle('has', input.value.length > 0);
+  input.addEventListener('input', sync);
+  setTimeout(sync, 0); sync();
+  return wrap;
+}
+function toast(msg, kind) {
+  const t = el('div', 'toast' + (kind === 'err' ? ' err' : ''), msg);
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .25s'; setTimeout(() => t.remove(), 260); }, kind === 'err' ? 4200 : 2400);
+}
+const SVG = {
+  folder: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  grip: '<svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2" cy="2" r="1.2"/><circle cx="8" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="8" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/><circle cx="8" cy="12" r="1.2"/></svg>',
+  star: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+  staro: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>'
+};
+
+const S = (p, f) => '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + (f || 'none') +
+  '" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+const ICO = {
+  toTop: S('<path d="M4 4h16"/><path d="M12 21V9"/><path d="m7 13 5-5 5 5"/>'),
+  toBottom: S('<path d="M4 20h16"/><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/>'),
+  up: S('<path d="m6 15 6-6 6 6"/>'),
+  down: S('<path d="m6 9 6 6 6-6"/>'),
+  pencil: S('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+  trash: S('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6"/>'),
+  copy: S('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'),
+  folder: S('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  folderIn: S('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m10 13 3-3-3-3"/>'),
+  home: S('<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  upDir: S('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m9.4 14 2.6-2.6 2.6 2.6"/>'),
+  levelUp: S('<path d="M4 18h8a4 4 0 0 0 4-4V6"/><path d="m12 10 4-4 4 4"/>'),
+  plus: S('<path d="M12 5v14M5 12h14"/>'),
+  check: S('<path d="M20 6 9 17l-5-5"/>'),
+  search: S('<circle cx="11" cy="11" r="7"/><path d="m20.2 20.2-3.5-3.5"/>'),
+  star: S('<path d="m12 3.6 2.6 5.3 5.8.85-4.2 4.1 1 5.8L12 16.9l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85z"/>'),
+  sort: S('<path d="M4 6h16M4 12h10M4 18h6"/>'),
+  chevR: S('<path d="m9 6 6 6-6 6"/>'),
+  x: S('<path d="M18 6 6 18M6 6l12 12"/>'),
+  expand: S('<path d="m8 9 4-4 4 4"/><path d="m16 15-4 4-4-4"/>'),
+  collapse: S('<path d="m8 5 4 4 4-4"/><path d="m16 19-4-4-4 4"/>'),
+  dots: S('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>')
+};
+
+/* ============================ 1. paths & identity ============================ */
+// Collapse "." and ".." for COMPARISON only. Stored paths are never rewritten.
+function normPath(p) {
+  if (!p) return '';
+  const out = [];
+  for (const s of String(p).split('/')) {
+    if (s === '' || s === '.') continue;
+    if (s === '..') { out.pop(); continue; }
+    out.push(s);
+  }
+  return '/' + out.join('/');
+}
+// The emulator directory is NOT always the ROM system directory: Roms/PS is driven by Emu/PSX.
+// It survives only in the raw path, since normPath() collapses the "../.." away.
+function emuDirOf(p) {
+  const m = /\/Emu\/([^/]+)\//.exec(String(p || ''));
+  return m ? m[1] : '';
+}
+function systemOf(fav) {
+  const from = p => {
+    const seg = normPath(p).split('/');
+    const i = seg.findIndex(s => s.toLowerCase() === 'roms');
+    return i >= 0 && seg[i + 1] ? seg[i + 1] : '';
+  };
+  if (fav.rompath) { const s = from(fav.rompath); if (s) return s; }
+  const m = /\/Emu\/([^/]+)\//.exec(String(fav.launch || ''));
+  if (m) return m[1];
+  const s2 = fav.imgpath ? from(fav.imgpath) : '';
+  return s2 || '—';
+}
+function relPath(f) {
+  const p = normPath(f.rompath || '');
+  if (!p) return f.launch || '';
+  const seg = p.split('/'), i = seg.findIndex(s => s.toLowerCase() === 'roms');
+  return i >= 0 ? seg.slice(i + 1).join('/') : p.replace(/^\/mnt\/SDCARD\//, '');
+}
+// Box art on the card is referenced by device-absolute path. Everything under the dropped
+// Roms folder is reachable; anything outside it is not.
+function imgRel(p) {
+  const np = normPath(p || '');
+  if (!np) return null;
+  const seg = np.split('/'), i = seg.findIndex(x => x.toLowerCase() === 'roms');
+  if (i < 0 || !seg[i + 1]) return null;
+  return seg.slice(i + 1);
+}
+const IMGC = new Map();                       // 'GB/Imgs/foo.png' -> {url,size} | {miss}
+function dropImages() {
+  for (const v of IMGC.values()) if (v && v.url) URL.revokeObjectURL(v.url);
+  IMGC.clear();
+}
+function imgPeek(p) {
+  const segs = imgRel(p);
+  return segs ? (IMGC.get(segs.join('/')) || null) : null;
+}
+async function imgUrl(p) {
+  if (!SRC) return { miss: 'no folder loaded' };
+  const segs = imgRel(p);
+  if (!segs) return { miss: p ? 'outside the folder you dropped' : 'no image path set' };
+  const key = segs.join('/');
+  if (IMGC.has(key)) { const v = IMGC.get(key); IMGC.delete(key); IMGC.set(key, v); return v; }
+  let res;
+  try {
+    let dir = SRC.root;
+    for (let i = 0; i < segs.length - 1 && dir; i++) dir = await dir.childDir(segs[i]);
+    const fh = dir ? await dir.child(segs[segs.length - 1]) : null;
+    if (!fh) res = { miss: 'not on the card' };
+    else { const file = await fh.file(); res = { url: URL.createObjectURL(file), size: file.size }; }
+  } catch (e) { res = { miss: 'could not be read' }; }
+  IMGC.set(key, res);
+  if (IMGC.size > 240) {                      // evict the least recently used
+    const k = IMGC.keys().next().value, v = IMGC.get(k);
+    if (v && v.url) URL.revokeObjectURL(v.url);
+    IMGC.delete(k);
+  }
+  return res;
+}
+
+const identKey = f => (f.rompath && f.rompath.length) ? f.rompath : (f.type + '|' + (f.launch || '') + '|' + (f.label || ''));
+const identOf = f => f.type + '\u0000' + identKey(f);
+const TYPES = { 3: 'App', 5: 'Game', 17: 'Game*', 24: 'RApp' };
+
+/* ============================ 2. mini SQLite (read-only, no deps) ============================ */
+function readSQLite(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  if (DEC.decode(u8.subarray(0, 15)) !== 'SQLite format 3') throw new Error('not a SQLite file');
+  let pageSize = dv.getUint16(16); if (pageSize === 1) pageSize = 65536;
+  const usable = pageSize - u8[20];
+  const wal = u8[18] === 2 || u8[19] === 2;
+  const varint = (a, o) => { let v = 0, b; for (let i = 0; i < 8; i++) { b = a[o + i]; v = v * 128 + (b & 127); if (!(b & 128)) return [v, i + 1]; } return [v * 256 + a[o + 8], 9]; };
+  const sint = (a, o, n) => { let v = 0; for (let i = 0; i < n; i++) v = v * 256 + a[o + i]; const lim = Math.pow(2, n * 8 - 1); return v >= lim ? v - lim * 2 : v; };
+  function payload(off, len) {
+    const X = usable - 35;
+    if (len <= X) return u8.subarray(off, off + len);
+    const M = Math.floor((usable - 12) * 32 / 255) - 23;
+    const K = M + ((len - M) % (usable - 4));
+    const local = K <= X ? K : M;
+    const out = new Uint8Array(len);
+    out.set(u8.subarray(off, off + local), 0);
+    let got = local, next = dv.getUint32(off + local), guard = 0;
+    while (next && got < len && guard++ < 500000) {
+      const pb = (next - 1) * pageSize;
+      if (pb + 4 > u8.length) break;
+      next = dv.getUint32(pb);
+      const take = Math.min(usable - 4, len - got);
+      out.set(u8.subarray(pb + 4, pb + 4 + take), got); got += take;
+    }
+    return out;
+  }
+  function record(p) {
+    const [hl, n] = varint(p, 0); let ho = n, bo = hl; const vals = [];
+    while (ho < hl && bo <= p.length) {
+      const [st, k] = varint(p, ho); ho += k;
+      let v = null, sz = 0;
+      if (st === 0) { }
+      else if (st <= 4) { sz = st; v = sint(p, bo, sz); }
+      else if (st === 5) { sz = 6; v = sint(p, bo, 6); }
+      else if (st === 6) { sz = 8; v = sint(p, bo, 8); }
+      else if (st === 7) { sz = 8; v = new DataView(p.buffer, p.byteOffset + bo, 8).getFloat64(0); }
+      else if (st === 8) v = 0;
+      else if (st === 9) v = 1;
+      else if (st >= 12) { sz = (st - (st % 2 ? 13 : 12)) / 2; v = st % 2 ? DEC.decode(p.subarray(bo, bo + sz)) : null; }
+      vals.push(v); bo += sz;
+    }
+    return vals;
+  }
+  function walk(pg, out, seen) {
+    if (!pg || seen.has(pg) || seen.size > 300000) return; seen.add(pg);
+    const base = (pg - 1) * pageSize, h = pg === 1 ? base + 100 : base;
+    if (h + 12 > u8.length) return;
+    const type = u8[h], nc = dv.getUint16(h + 3);
+    const arr = h + ((type === 5 || type === 2) ? 12 : 8);
+    if (type === 13) {
+      for (let i = 0; i < nc; i++) {
+        let p = base + dv.getUint16(arr + i * 2);
+        const [plen, a] = varint(u8, p); p += a;
+        const [, b] = varint(u8, p); p += b;
+        out.push(record(payload(p, plen)));
+      }
+    } else if (type === 5) {
+      for (let i = 0; i < nc; i++) walk(dv.getUint32(base + dv.getUint16(arr + i * 2)), out, seen);
+      walk(dv.getUint32(h + 8), out, seen);
+    }
+  }
+  const master = []; walk(1, master, new Set());
+  const tables = master.filter(r => r[0] === 'table' && r[3]).map(r => ({ name: r[1], root: r[3], sql: r[4] || '' }));
+  return {
+    wal, tables,
+    rows(name) {
+      const t = tables.find(x => x.name === name); if (!t) return [];
+      const cols = (/\(([\s\S]*)\)\s*$/.exec(t.sql) || [, ''])[1]
+        .split(/,(?![^(]*\))/).map(s => s.trim().split(/\s+/)[0].replace(/["`\[\]]/g, '')).filter(Boolean);
+      const raw = []; walk(t.root, raw, new Set());
+      return raw.map(v => { const o = {}; cols.forEach((c, i) => o[c] = v[i]); return o; });
+    }
+  };
+}
+
+/* ============================ 3. NDJSON parse ============================ */
+// MainUI collapses the whole file onto one line when two favorites share a label
+// (OnionUI/Onion#61): every `}\n{` becomes a bare `,`, so the result is one giant
+// object with repeated keys that JSON.parse happily reduces to a single record.
+// These two scanners put the records back, string- and brace-aware.
+function splitObjects(line, truncated) {
+  const out = [];
+  let inStr = false, esc = false, depth = 0, start = -1;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (esc) { esc = false; continue; }
+    if (inStr) { if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') { inStr = true; continue; }
+    if (ch === '{' || ch === '[') { if (ch === '{' && depth === 0) start = i; depth++; }
+    else if (ch === '}' || ch === ']') { depth--; if (depth === 0 && start >= 0) { out.push(line.slice(start, i + 1)); start = -1; } }
+  }
+  if (depth > 0 && start >= 0) {
+    // The line stopped mid-object. Close it so the data is recoverable, but say so.
+    const raw = line.slice(start);
+    out.push(raw + '}'.repeat(Math.max(1, depth)));
+    if (truncated) truncated.push({ raw, depth });
+  }
+  return out;
+}
+function cutOnKey(obj, key) {
+  const probe = '"' + key + '"', cuts = [];
+  let inStr = false, esc = false, depth = 0;
+  for (let i = 0; i < obj.length; i++) {
+    const ch = obj[i];
+    if (esc) { esc = false; continue; }
+    if (inStr) { if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') {
+      if (depth === 1 && obj.startsWith(probe, i)) {         // a key, at the object's own level
+        let k = i - 1;
+        while (k >= 0 && (obj[k] === ' ' || obj[k] === '\t')) k--;
+        if (obj[k] === ',') cuts.push([k, i]);               // preceded by a comma = a new record began here
+      }
+      inStr = true; continue;
+    }
+    if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+  }
+  if (!cuts.length) return [obj];
+  const parts = [obj.slice(0, cuts[0][0]) + '}'];
+  for (let k = 1; k < cuts.length; k++) parts.push('{' + obj.slice(cuts[k - 1][1], cuts[k][0]) + '}');
+  parts.push('{' + obj.slice(cuts[cuts.length - 1][1]));
+  return parts;
+}
+// JSON.parse keeps the last of a repeated key, so a record can be silently altered.
+// Scan for repeats at the object's own level before trusting it.
+function dupKeys(obj) {
+  const seen = new Set(), dups = [];
+  let inStr = false, esc = false, depth = 0, keyStart = -1;
+  for (let i = 0; i < obj.length; i++) {
+    const ch = obj[i];
+    if (esc) { esc = false; continue; }
+    if (inStr) {
+      if (ch === '\\') { esc = true; continue; }
+      if (ch === '"') {
+        inStr = false;
+        if (depth === 1 && keyStart >= 0) {
+          let j = i + 1;
+          while (j < obj.length && (obj[j] === ' ' || obj[j] === '\t')) j++;
+          if (obj[j] === ':') {
+            const raw = obj.slice(keyStart, i);
+            let k = raw;
+            if (raw.indexOf('\\') >= 0) {                    // "\u0078" and "x" are the same key
+              try { k = JSON.parse('"' + raw + '"'); } catch (e) { k = raw; }
+            }
+            if (seen.has(k)) { if (!dups.includes(k)) dups.push(k); } else seen.add(k);
+          }
+        }
+        keyStart = -1;
+      }
+      continue;
+    }
+    if (ch === '"') { inStr = true; keyStart = i + 1; continue; }
+    if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+  }
+  return dups;
+}
+function parseNdjson(text, cutKey) {
+  const out = [], bad = [], dupes = [], truncated = [];
+  let recovered = 0, mergedLines = 0;
+  if (text.charCodeAt(0) === 0xfeff) { out.bom = true; text = text.slice(1); }
+  const lines = text.split(/\r?\n/);
+  lines.forEach((ln, i) => {
+    if (!ln.trim()) { if (i < lines.length - 1 || ln.length) bad.push({ line: i + 1, why: 'blank line', raw: ln }); return; }
+    let chunks = [];
+    const cut = [];
+    for (const o of splitObjects(ln, cut)) chunks.push(...(cutKey ? cutOnKey(o, cutKey) : [o]));
+    for (const t of cut) truncated.push({ line: i + 1, raw: t.raw, depth: t.depth });
+    if (!chunks.length) { bad.push({ line: i + 1, why: 'no JSON object on this line', raw: ln }); return; }
+    if (chunks.length > 1) { mergedLines++; recovered += chunks.length - 1; }
+    for (const c of chunks) {
+      try {
+        const v = JSON.parse(c);
+        if (!v || typeof v !== 'object' || Array.isArray(v)) { bad.push({ line: i + 1, why: 'not a JSON object', raw: c }); continue; }
+        const dk = dupKeys(c);
+        if (dk.length) dupes.push({ line: i + 1, keys: dk, raw: c });
+        out.push(v);
+      } catch (e) { bad.push({ line: i + 1, why: 'invalid JSON', raw: c }); }
+    }
+  });
+  out.bad = bad; out.dupes = dupes; out.truncated = truncated; out.crlf = /\r\n/.test(text);
+  out.recovered = recovered; out.mergedLines = mergedLines;
+  out.noTrailingNewline = text.length > 0 && !/\n$/.test(text);
+  return out;
+}
+
+/* ============================ 4. model ============================ */
+// M = { favs:[{label,launch,type,rompath,imgpath,extra,folder,order,_i}], folders:[{id,parent,name,order}], generation }
+let M = null;            // live model
+let SRC = null;          // { root, favName, sideName, dbs, sizes, dirs, missing, wal[] }
+let LIB = [];            // [{disp,path,np,imgpath,system,dir,notgame}]
+let LIBBY = new Map();   // normalised rom path -> lib entry
+let UI = { cwd: '', sel: new Set(), q: '', lq: '', sysFilter: '', tab: 'pFolders', dirty: false,
+           sort: { scope: 'folder', key: 'label', dir: 'asc' }, sortCase: false, railOpen: false,
+           writeOrder: true ,
+           libSel: new Set(), libView: [], libLast: null };
+let HIST = { u: [], r: [] };
+let MODELV = 0;                       // bumped on every model change
+let SIZEC = { v: -1, fav: 0, side: 0 };
+function outputSizes() {
+  if (SIZEC.v === MODELV) return SIZEC;
+  SIZEC = { v: MODELV, fav: bytes(serializeFav(UI.writeOrder)), side: bytes(serializeSide(M.generation + 1)) };
+  return SIZEC;
+}
+const MAXOUT = 8 * 1024 * 1024;
+const SKIP = {};   // "don't ask again" flags, for this session only
+const PREFS = { enterNew: true };   // sticky dialog choices, also for this session only
+
+function newId(taken) {
+  for (; ;) {
+    const id = 'f_' + Math.random().toString(16).slice(2, 10);
+    if (!taken.has(id)) { taken.add(id); return id; }
+  }
+}
+function normName(raw) {
+  let s = String(raw == null ? '' : raw).replace(/^[ \t\r\n]+/, '');
+  for (; ;) {
+    const c = s[0];
+    if (c === '>' || c === '.') { s = s.slice(1).replace(/^[ \t\r\n]+/, ''); continue; }
+    break;
+  }
+  return s.replace(/[ \t\r\n]+$/, '');
+}
+const childFolders = id => M.folders.filter(f => f.parent === id).sort((a, b) => a.order - b.order || COLL.compare(a.name, b.name));
+const folderById = id => M.folders.find(f => f.id === id) || null;
+const itemsIn = id => M.favs.filter(f => f.folder === id).sort((a, b) => a.order - b.order || a._i - b._i);
+// Depth below root: 0 for root, -1 when the chain loops or hits a missing parent.
+function depthOf(id) {
+  if (!id) return 0;
+  let d = 0, cur = folderById(id), seen = new Set();
+  while (cur) {
+    if (seen.has(cur.id)) return -1;
+    seen.add(cur.id); d++;
+    if (!cur.parent) return d;
+    cur = folderById(cur.parent);
+    if (!cur) return -1;
+  }
+  return -1;
+}
+function pathOf(id) {
+  const parts = []; let cur = folderById(id), g = 0;
+  while (cur && g++ < 12) { parts.unshift(cur.name); cur = cur.parent ? folderById(cur.parent) : null; }
+  return '/' + parts.join('/');
+}
+function isDescendant(maybeChild, ancestor) {
+  let cur = folderById(maybeChild), g = 0;
+  while (cur && g++ < 12) { if (cur.id === ancestor) return true; cur = cur.parent ? folderById(cur.parent) : null; }
+  return false;
+}
+function subtreeIds(id, seen) {
+  seen = seen || new Set();
+  if (seen.has(id)) return [];                 // malformed data can loop
+  seen.add(id);
+  const out = [id];
+  for (const f of M.folders) if (f.parent === id) out.push(...subtreeIds(f.id, seen));
+  return out;
+}
+function reseq(folderId) {
+  childFolders(folderId).forEach((f, i) => f.order = i);
+  itemsIn(folderId).forEach((f, i) => f.order = i);
+}
+function reseqAll() {
+  reseq('');
+  for (const f of M.folders) reseq(f.id);
+  M.favs.forEach((f, i) => f._i = i);
+}
+
+/* ---- build model from parsed files ---- */
+function buildModel(favRows, sideRows, sidecarExists) {
+  const notes = [];
+  const favs = [];
+  const seenIdent = new Set(), seenLabel = new Set();
+  favRows.forEach((r, i) => {
+    const { label, launch, type, rompath, imgpath, folder, fpath, ...extra } = r;
+    const f = {
+      label: typeof label === 'string' ? label : String(label == null ? '' : label),
+      launch: typeof launch === 'string' ? launch : String(launch == null ? '' : launch),
+      type: Number.isInteger(type) ? type : parseInt(type, 10),
+      rompath: typeof rompath === 'string' ? rompath : (rompath == null ? '' : String(rompath)),
+      imgpath: typeof imgpath === 'string' ? imgpath : (imgpath == null ? '' : String(imgpath)),
+      extra, folder: '', order: 0, _i: i
+    };
+    if (folder !== undefined || fpath !== undefined) f._hadLegacy = true;
+    favs.push(f);
+  });
+  if (favs.some(f => f._hadLegacy)) notes.push('Legacy folder/fpath fields found in favourite.json — they will be dropped on save, as the spec requires.');
+
+  let generation = 0, schemaSeen = false, headerIssue = '', headerCount = 0, sawRecord = false;
+  const folders = [], assigns = new Map(), takenIds = new Set();
+  for (const r of sideRows) {
+    if (r.kind === 'folder') {
+      const id = String(r.id == null ? '' : r.id);
+      if (!id || takenIds.has(id)) { notes.push('Sidecar folder with missing or duplicate id was dropped.'); continue; }
+      takenIds.add(id);
+      folders.push({ id, parent: String(r.parent == null ? '' : r.parent), name: String(r.name == null ? '' : r.name), order: Number(r.order) || 0 });
+    } else if (r.kind === 'item') {
+      const key = String(r.key == null ? '' : r.key);
+      if (!key) continue;
+      assigns.set(Number(r.type) + '\u0000' + key, { folder: String(r.folder == null ? '' : r.folder), order: Number(r.order) || 0 });
+    } else if (r.schema !== undefined) {
+      headerCount++;
+      if (headerCount > 1) { headerIssue = headerIssue || 'the file carries more than one header'; continue; }
+      if (sawRecord) headerIssue = 'the header is not the first line';
+      schemaSeen = true;
+      if (r.schema !== 1) headerIssue = headerIssue ||
+        ('the header says schema ' + JSON.stringify(r.schema) + ', and only integer 1 is valid');
+      if (!Number.isInteger(r.generation) || r.generation < 0) {
+        headerIssue = headerIssue || ('the header generation is ' + JSON.stringify(r.generation) + ', which is not a whole number');
+        generation = 0;
+      } else generation = r.generation;
+      continue;
+    }
+    if (r.kind === 'folder' || r.kind === 'item') sawRecord = true;
+  }
+  // An existing file with no readable rows is still an invalid sidecar, not an absent one.
+  if (sidecarExists && !schemaSeen)
+    headerIssue = headerIssue || (sideRows.length
+      ? 'the file has no schema header at all'
+      : 'the file is empty, so it has no schema header');
+
+
+  M = { favs, folders, generation, staleCount: 0, headerIssue };
+  MODELV++;
+
+  // apply assignments
+  const used = new Set();
+  favs.forEach((f, i) => {
+    const a = assigns.get(identOf(f));
+    if (a) { f.folder = a.folder; f.order = a.order; used.add(identOf(f)); }
+    else { f.folder = ''; f.order = 1e9 + i; }
+  });
+  M.staleCount = assigns.size - used.size;
+  return notes;
+}
+
+/* ---- validation ---- */
+function validate(auto) {
+  const errs = [], warns = [];
+  const E = (m, n) => errs.push({ m, n }), W = (m, n) => warns.push({ m, n });
+  if (M.favs.length > 10000) E('favourite.json has more than 10,000 records', M.favs.length);
+  if (M.headerIssue)
+    E('favourite-folders.json is not a valid schema-1 sidecar — ' + M.headerIssue +
+      '. Its folders have been loaded anyway, but they may not be what MainUI was using. ' +
+      'Repair writes a clean header.');
+  if (M.favs.length > 1000)
+    W('More than 1,000 favorites. MainUI keeps the whole list in memory and rebuilds it on every ' +
+      'open, so the favorites screen gets noticeably slow on the device past roughly this many.', M.favs.length);
+  const sz = outputSizes();
+  if (sz.fav > MAXOUT) E('favourite.json would be ' + fmtBytes(sz.fav) + ', over the 8 MiB limit');
+  if (sz.side > MAXOUT) E('favourite-folders.json would be ' + fmtBytes(sz.side) + ', over the 8 MiB limit');
+  if (M.folders.length > 256) E('More than 256 folders', M.folders.length);
+
+  const byLabel = new Map(), byIdent = new Map(), byRom = new Map(), ciLabel = new Map();
+  for (const f of M.favs) {
+    if (!f.label) E('An item has an empty label');
+    if (![3, 5, 17, 24].includes(f.type)) E('Item "' + f.label + '" has invalid type ' + f.type);
+    if (!f.launch) E('Item "' + f.label + '" has no launch value');
+    if (bytes(f.label) > 127) E('Label longer than 127 bytes: ' + f.label.slice(0, 30) + '…');
+    if (bytes(identKey(f)) > 1182) E('Sidecar key for "' + f.label.slice(0, 24) + '…" is over 1182 bytes');
+    if (bytes(f.launch) > 511) E('launch longer than 511 bytes on "' + f.label + '"');
+    if (bytes(f.rompath) > 1023) E('rompath longer than 1023 bytes on "' + f.label + '"');
+    if (bytes(f.imgpath) > 1023) E('imgpath longer than 1023 bytes on "' + f.label + '"');
+    if (CTRL.test(f.label + f.launch + f.rompath + f.imgpath)) E('Control character in "' + f.label + '"');
+    const L = byLabel.get(f.label) || []; L.push(f); byLabel.set(f.label, L);
+    const cl = f.label.toLowerCase(); const C = ciLabel.get(cl) || []; C.push(f); ciLabel.set(cl, C);
+    const I = byIdent.get(identOf(f)) || []; I.push(f); byIdent.set(identOf(f), I);
+    if (f.rompath) { const R = byRom.get(f.rompath) || []; R.push(f); byRom.set(f.rompath, R); }
+    if (!f.rompath && f.type === 5) W('Game with no rompath: ' + f.label);
+    const le = emuDirOf(f.launch), pe = emuDirOf(f.rompath) || emuDirOf(f.imgpath);
+    if (le && pe && le !== pe)
+      W('"' + f.label + '" launches from Emu/' + le + ' but its paths point at Emu/' + pe +
+        ' — the game will not start', 1);
+  }
+  for (const [k, v] of byLabel) if (v.length > 1)
+    E('Duplicate label — MainUI collapses the whole file when it hits this: "' + k + '"', v.length);
+  for (const [k, v] of ciLabel) if (v.length > 1 && new Set(v.map(x => x.label)).size > 1) W('Labels differing only by case: "' + v[0].label + '"', v.length);
+  for (const [k, v] of byIdent) if (v.length > 1) E('Duplicate identity: ' + k.replace('\u0000', ' · '), v.length);
+  for (const [k, v] of byRom) if (v.length > 1) E('Duplicate rompath: ' + k, v.length);
+
+  const ids = new Set();
+  for (const f of M.folders) {
+    if (!/^[A-Za-z0-9_-]{1,15}$/.test(f.id)) E('Folder id is not valid: "' + f.id + '"');
+    if (ids.has(f.id)) E('Duplicate folder id: ' + f.id); ids.add(f.id);
+    if (!f.name) E('Folder with empty name (' + f.id + ')');
+    if (bytes(f.name) > 127) E('Folder name over 127 bytes: ' + f.name.slice(0, 24) + '…');
+    if (f.name.includes('/')) E('Folder name contains "/": ' + f.name);
+    if (CTRL.test(f.name)) E('Control character in folder name');
+    if (f.name === '.' || f.name === '..') W('Legacy folder name "' + f.name + '" — MainUI cannot recreate this name');
+    if (f.parent && !M.folders.some(p => p.id === f.parent)) E('Folder "' + f.name + '" points at a missing parent');
+    if (f.parent === f.id) E('Folder "' + f.name + '" is its own parent');
+  }
+  for (const f of M.folders) {
+    const d = depthOf(f.id);
+    if (d > 3) E('Folder "' + f.name + '" is ' + d + ' levels deep (max 3)');
+    if (d < 0 && f.parent && M.folders.some(p => p.id === f.parent)) E('Folder "' + f.name + '" sits in a parent cycle and would disappear');
+    const p = pathOf(f.id);
+    if (bytes(p) > 255) E('Folder path over 255 bytes: ' + p.slice(0, 40) + '…');
+    const sibs = M.folders.filter(x => x.parent === f.parent && x.name === f.name);
+    if (sibs.length > 1 && sibs[0] === f) E('Two folders named "' + f.name + '" share a parent');
+    const ci = M.folders.filter(x => x.parent === f.parent && x.name.toLowerCase() === f.name.toLowerCase());
+    if (ci.length > 1 && sibs.length === 1 && ci[0] === f) W('Sibling folders differ only by case: "' + f.name + '"');
+  }
+  for (const f of M.favs) if (f.folder && !ids.has(f.folder)) E('Item "' + f.label + '" is assigned to a missing folder');
+  if (M.staleCount) W('Sidecar has ' + M.staleCount + ' assignment(s) with no matching favorite (they do nothing)');
+  if (M.favs.length > 10000) E('Too many sidecar assignments');
+
+  if (LIB.length) {
+    const miss = M.favs.filter(f => f.rompath && !LIBBY.has(normPath(f.rompath)));
+    if (miss.length) W(miss.length + ' favorite(s) point at a ROM that is not in any cache database', miss.length);
+  }
+  return { errs, warns, ok: errs.length === 0 };
+}
+
+/* ---- serialize ---- */
+// Depth-first walk of what you see: folders (and their contents) first, then loose root items —
+// the same "folders before items" rule MainUI applies at every level.
+function displayOrder() {
+  const out = [];
+  const walk = parent => {
+    for (const fo of childFolders(parent)) { out.push(...itemsIn(fo.id)); walk(fo.id); }
+  };
+  walk('');
+  out.push(...itemsIn(''));
+  return out;
+}
+function serializeFav(useDisplayOrder) {
+  const seq = useDisplayOrder ? displayOrder() : M.favs.slice().sort((a, b) => a._i - b._i);
+  const seen = new Set(seq);
+  for (const f of M.favs) if (!seen.has(f)) seq.push(f);      // belt and braces: never drop a record
+  const lines = seq.map(f => {
+    const o = { label: f.label, launch: f.launch, type: f.type };
+    if (f.imgpath) o.imgpath = f.imgpath;
+    if (f.rompath) o.rompath = f.rompath;
+    for (const k of Object.keys(f.extra || {})) if (!(k in o)) o[k] = f.extra[k];
+    return JSON.stringify(o);
+  });
+  return lines.length ? lines.join('\n') + '\n' : '';
+}
+function serializeSide(gen) {
+  const out = [JSON.stringify({ schema: 1, generation: gen })];
+  const walk = parent => {
+    for (const f of childFolders(parent)) {
+      out.push(JSON.stringify({ kind: 'folder', id: f.id, parent: f.parent, name: f.name, order: f.order }));
+      walk(f.id);
+    }
+  };
+  walk('');
+  const emit = folderId => {
+    for (const f of itemsIn(folderId)) out.push(JSON.stringify({ kind: 'item', key: identKey(f), type: f.type, folder: f.folder, order: f.order }));
+  };
+  emit('');
+  const all = parent => { for (const f of childFolders(parent)) { emit(f.id); all(f.id); } };
+  all('');
+  return out.join('\n') + '\n';
+}
+
+/* ============================ 5. history ============================ */
+function snap() { return clone({ favs: M.favs, folders: M.folders, generation: M.generation, staleCount: M.staleCount, headerIssue: M.headerIssue }); }
+function act(name, fn) {
+  const before = snap();
+  let changed = true;
+  try { changed = fn() !== false; } catch (e) { console.error(e); toast(e.message || 'That did not work', 'err'); restore(before); return false; }
+  if (!changed) return false;
+  HIST.u.push({ name, state: before });
+  if (HIST.u.length > 60) HIST.u.shift();
+  HIST.r.length = 0;
+  reseqAll(); MODELV++; UI.dirty = true; render();
+  return true;
+}
+function restore(s) {
+  M.favs = s.favs; M.folders = s.folders; M.generation = s.generation; M.staleCount = s.staleCount;
+  M.headerIssue = s.headerIssue; MODELV++;
+}
+function undo() {
+  if (!HIST.u.length) return;
+  const e = HIST.u.pop(); HIST.r.push({ name: e.name, state: snap() });
+  restore(e.state); UI.sel.clear(); reseqAll(); render(); toast('Undid ' + e.name);
+}
+function redo() {
+  if (!HIST.r.length) return;
+  const e = HIST.r.pop(); HIST.u.push({ name: e.name, state: snap() });
+  restore(e.state); UI.sel.clear(); reseqAll(); render(); toast('Redid ' + e.name);
+}
+
+/* ============================ 6. mutations ============================ */
+function uniqueLabel(base, ignore) {
+  const taken = new Set(M.favs.filter(f => f !== ignore).map(f => f.label));
+  if (!taken.has(base)) return base;
+  for (let i = 2; i < 9999; i++) { const c = base + ' (' + i + ')'; if (!taken.has(c)) return c; }
+  return base + ' ' + Date.now();
+}
+// Prefer "Mario (SFC)" over "Mario (2)" — the fix the Onion maintainers suggest.
+function disambiguate(f) {
+  const sys = systemOf(f), taken = new Set(M.favs.filter(x => x !== f).map(x => x.label));
+  if (sys && sys !== '\u2014') {
+    const withSys = f.label + ' (' + sys + ')';
+    if (!taken.has(withSys) && bytes(withSys) <= 127) return withSys;
+  }
+  return uniqueLabel(f.label, f);
+}
+function uniqueFolderName(name, parent, ignoreId) {
+  const taken = new Set(M.folders.filter(f => f.parent === parent && f.id !== ignoreId).map(f => f.name));
+  if (!taken.has(name)) return name;
+  for (let i = 2; i < 999; i++) { const c = name + ' ' + i; if (!taken.has(c)) return c; }
+  return name + ' ' + Date.now();
+}
+// "a/b/c" means a chain: a, then b inside it, then c. Returns the deepest id.
+function createFolderPath(raw, parent) {
+  const parts = String(raw == null ? '' : raw).split('/').map(normName).filter(x => x.length);
+  if (!parts.length) throw new Error('That folder name is empty after cleanup. MainUI strips leading dots, ">" and spaces.');
+  if (depthOf(parent) + parts.length > 3)
+    throw new Error(parts.length > 1
+      ? 'That path is ' + parts.length + ' levels deep and would pass the three-folder limit.'
+      : 'Folders can only go three levels below Favorites.');
+  let cur = parent;
+  for (const name of parts) {
+    const found = M.folders.find(f => f.parent === cur && f.name === name);
+    cur = found ? found.id : createFolder(name, cur, true);
+  }
+  return cur;
+}
+function createFolder(rawName, parent, viaPath) {
+  const name = normName(rawName);
+  if (!name) throw new Error('That folder name is empty after cleanup. MainUI strips leading dots, ">" and spaces.');
+  if (name.includes('/')) throw new Error('Folder names cannot contain "/".');
+  if (CTRL.test(name)) throw new Error('Folder names cannot contain control characters.');
+  if (bytes(name) > 127) throw new Error('Folder name is ' + bytes(name) + ' bytes; the limit is 127.');
+  if (M.folders.length >= 256) throw new Error('The sidecar already holds 256 folders.');
+  const pd = depthOf(parent);
+  if (pd < 0) throw new Error('That parent folder is broken. Run Repair first.');
+  if (pd >= 3) throw new Error('Folders can only go three levels below Favorites.');
+  if (M.folders.some(f => f.parent === parent && f.name === name)) throw new Error('A folder called "' + name + '" is already here.');
+  const probe = (parent ? pathOf(parent) : '') + '/' + name;
+  if (bytes(probe) > 255) throw new Error('That full path would be ' + bytes(probe) + ' bytes; the limit is 255.');
+  const id = newId(new Set(M.folders.map(f => f.id)));
+  M.folders.push({ id, parent, name, order: childFolders(parent).length });
+  return id;
+}
+function renameFolder(id, rawName) {
+  const f = folderById(id); if (!f) return false;
+  const name = normName(rawName);
+  if (!name) throw new Error('That folder name is empty after cleanup.');
+  if (name === f.name) return false;
+  if (name.includes('/') || CTRL.test(name)) throw new Error('Folder names cannot contain "/" or control characters.');
+  if (bytes(name) > 127) throw new Error('Folder name is ' + bytes(name) + ' bytes; the limit is 127.');
+  if (M.folders.some(x => x.parent === f.parent && x.name === name && x.id !== id)) throw new Error('A folder called "' + name + '" is already here.');
+  const old = f.name; f.name = name;
+  for (const d of subtreeIds(id)) {
+    if (bytes(pathOf(d)) > 255) { f.name = old; throw new Error('That rename would push a path past 255 bytes.'); }
+  }
+  return true;
+}
+function moveFolder(id, dest) {
+  const f = folderById(id); if (!f || f.parent === dest) return false;
+  if (id === dest) throw new Error('A folder cannot hold itself.');
+  if (dest && isDescendant(dest, id)) throw new Error('A folder cannot move inside its own subtree.');
+  if (M.folders.some(x => x.parent === dest && x.name === f.name && x.id !== id)) throw new Error('A folder called "' + f.name + '" is already there.');
+  const dd = depthOf(dest);
+  if (dd < 0) throw new Error('That destination folder is broken. Run Repair first.');
+  const own = depthOf(id);
+  const deep = own < 0 ? 0 : Math.max(...subtreeIds(id).map(x => depthOf(x))) - own;
+  const oldParent = f.parent;
+  if (dd + 1 + deep > 3) throw new Error('That move would go past three folder levels.');
+  f.parent = dest; f.order = childFolders(dest).length;
+  for (const d of subtreeIds(id)) if (bytes(pathOf(d)) > 255) { f.parent = oldParent; throw new Error('That move would push a path past 255 bytes.'); }
+  return true;
+}
+function deleteFolder(id) {
+  const f = folderById(id); if (!f) return false;
+  const up = f.parent;
+  for (const c of M.folders) if (c.parent === id) { c.parent = up; c.name = uniqueFolderName(c.name, up, c.id); }
+  for (const it of M.favs) if (it.folder === id) it.folder = up;
+  M.folders = M.folders.filter(x => x.id !== id);
+  if (UI.cwd === id) UI.cwd = up;
+  return true;
+}
+function moveItems(favs, dest, atIndex) {
+  const list = itemsIn(dest).filter(f => !favs.includes(f));
+  const at = atIndex == null ? list.length : Math.max(0, Math.min(atIndex, list.length));
+  list.splice(at, 0, ...favs);
+  favs.forEach(f => f.folder = dest);
+  list.forEach((f, i) => f.order = i);
+  return true;
+}
+function removeFavs(favs) {
+  const s = new Set(favs);
+  M.favs = M.favs.filter(f => !s.has(f));
+  if (CLIP && CLIP.favs.some(f => s.has(f))) CLIP = null;
+  return true;
+}
+// Work out the launch script for a library game. The emulator directory comes from the
+// cache's own paths where possible, because Roms/<system> and Emu/<dir> can differ (PS -> PSX).
+function launchFor(entry) {
+  const emu = entry.emu || emuDirOf(entry.path) || emuDirOf(entry.imgpath);
+  if (emu) {
+    // Reuse a real launch value from that same emulator directory, so a non-standard
+    // script name is preserved rather than assumed to be launch.sh.
+    const twin = M.favs.find(f => f.launch && emuDirOf(f.launch) === emu);
+    return twin ? twin.launch : '/mnt/SDCARD/Emu/' + emu + '/launch.sh';
+  }
+  const sibling = M.favs.find(f => systemOf(f) === entry.system && f.launch);
+  return sibling ? sibling.launch : '/mnt/SDCARD/Emu/' + entry.system + '/launch.sh';
+}
+function addFromLibrary(entry, dest) {
+  const rompath = entry.path.replace(/\/\.\//g, '/');
+  if (M.favs.some(f => f.rompath && normPath(f.rompath) === entry.np)) return null;
+  const f = {
+    label: uniqueLabel(entry.disp || entry.np.split('/').pop()),
+    launch: launchFor(entry),
+    type: 5,
+    rompath,
+    imgpath: (entry.imgpath || '').replace(/\/\.\//g, '/'),
+    extra: {}, folder: dest, order: itemsIn(dest).length, _i: M.favs.length
+  };
+  M.favs.push(f);
+  return f;
+}
+
+/* ============================ 7. ingestion ============================ */
+// Wrap FileSystemDirectoryHandle / FileSystemDirectoryEntry / a flat FileList behind one shape.
+function wrapHandle(h) {
+  return {
+    kind: h.kind, name: h.name, handle: h,
+    async file() { return h.getFile(); },
+    async child(name) { try { return wrapHandle(await h.getFileHandle(name)); } catch (e) { return null; } },
+    async childDir(name) { try { return wrapHandle(await h.getDirectoryHandle(name)); } catch (e) { return null; } },
+    async list() { const out = []; for await (const [, v] of h.entries()) out.push(wrapHandle(v)); return out; }
+  };
+}
+function wrapEntry(e) {
+  return {
+    kind: e.isDirectory ? 'directory' : 'file', name: e.name, entry: e,
+    file() { return new Promise((res, rej) => e.file(res, rej)); },
+    child(name) { return new Promise(res => e.getFile(name, {}, f => res(wrapEntry(f)), () => res(null))); },
+    childDir(name) { return new Promise(res => e.getDirectory(name, {}, d => res(wrapEntry(d)), () => res(null))); },
+    list() {
+      return new Promise(res => {
+        const rd = e.createReader(), all = [];
+        const step = () => rd.readEntries(b => { if (!b.length) return res(all.map(wrapEntry)); all.push(...b); step(); }, () => res(all.map(wrapEntry)));
+        step();
+      });
+    }
+  };
+}
+function wrapFileList(files) {
+  const root = { kind: 'directory', name: '', dirs: new Map(), files: new Map() };
+  for (const f of files) {
+    const parts = (f.webkitRelativePath || f.name).split('/');
+    parts.shift(); // drop the chosen folder's own name
+    let cur = root;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (!cur.dirs.has(parts[i])) cur.dirs.set(parts[i], { kind: 'directory', name: parts[i], dirs: new Map(), files: new Map() });
+      cur = cur.dirs.get(parts[i]);
+    }
+    cur.files.set(parts[parts.length - 1], f);
+  }
+  const wrap = node => ({
+    kind: 'directory', name: node.name,
+    async child(n) { const f = node.files.get(n); return f ? { kind: 'file', name: n, file: async () => f } : null; },
+    async childDir(n) { const d = node.dirs.get(n); return d ? wrap(d) : null; },
+    async list() {
+      return [...[...node.dirs.values()].map(wrap),
+      ...[...node.files.entries()].map(([n, f]) => ({ kind: 'file', name: n, file: async () => f }))];
+    }
+  });
+  return wrap(root);
+}
+
+// "Imgs" is box art, not content, and hidden or OS junk files do not count either.
+const NOT_CONTENT = /^(imgs|thumbs\.db|desktop\.ini|system volume information)$/i;
+const hasContent = kids => kids.some(k => !k.name.startsWith('.') && !NOT_CONTENT.test(k.name));
+
+// MainUI system folders are upper-case letters and digits only; testFC, FC_2, Imgs and dotfiles are not systems.
+const SYS_DIR = /^[A-Z0-9]+$/;
+async function scanRoot(root, progress) {
+  const src = { root, dirs: [], dbs: [], missing: [], empty: [], ignored: [], wal: [], sizes: {}, canWrite: !!root.handle };
+  progress('Reading favourite.json…');
+  const fh = await root.child('favourite.json');
+  const sh = await root.child('favourite-folders.json');
+  if (!fh && !sh) throw new Error('No favourite.json here. Drop the folder that holds favourite.json and one folder per system — usually /mnt/SDCARD/Roms.');
+  src.favFile = fh ? await fh.file() : null;
+  src.sideFile = sh ? await sh.file() : null;
+  src.favHandle = fh; src.sideHandle = sh;
+  src.noSidecar = !sh;              // only a folder-aware MainUI ever creates it
+
+  progress('Listing systems…');
+  const entries = await root.list();
+  for (const e of entries) {
+    if (e.kind !== 'directory') continue;
+    if (!SYS_DIR.test(e.name)) { src.ignored.push(e.name); continue; }
+    src.dirs.push(e);
+  }
+  src.dirs.sort((a, b) => COLL.compare(a.name, b.name));
+  let n = 0;
+  for (const d of src.dirs) {
+    progress('Scanning ' + d.name + ' (' + (++n) + '/' + src.dirs.length + ')…');
+    let dbEntry = await d.child(d.name + '_cache6.db');
+    let tableHint = d.name;
+    if (!dbEntry) {
+      const sc = await d.childDir('Shortcut');           // PORTS keeps its cache one level down
+      if (sc) { dbEntry = await sc.child('Shortcut_cache6.db'); tableHint = 'Shortcut'; }
+    }
+    let kids = null;
+    if (!dbEntry) {
+      kids = await d.list();
+      const hit = kids.find(k => k.kind === 'file' && /_cache6\.db$/i.test(k.name));
+      if (hit) { dbEntry = hit; tableHint = hit.name.replace(/_cache6\.db$/i, ''); }
+      else {
+        for (const sub of kids.filter(k => k.kind === 'directory')) {
+          const gk = await sub.list();
+          const h2 = gk.find(k => k.kind === 'file' && /_cache6\.db$/i.test(k.name));
+          if (h2) { dbEntry = h2; tableHint = h2.name.replace(/_cache6\.db$/i, ''); break; }
+        }
+      }
+    }
+    if (dbEntry) { src.dbs.push({ dir: d.name, entry: dbEntry, table: tableHint }); continue; }
+    // No cache here. Only worth mentioning if the folder actually holds something:
+    // an empty system folder, or one holding nothing but box art, has nothing to cache.
+    if (hasContent(kids || await d.list())) src.missing.push(d.name);
+    else src.empty.push(d.name);
+  }
+  return src;
+}
+async function loadLibrary(src, progress) {
+  LIB = []; LIBBY = new Map();
+  let n = 0;
+  for (const d of src.dbs) {
+    progress('Reading ' + d.dir + ' library (' + (++n) + '/' + src.dbs.length + ')…');
+    try {
+      const file = await d.entry.file();
+      const db = readSQLite(await file.arrayBuffer());
+      if (db.wal) src.wal.push(d.dir);
+      const t = db.tables.find(x => x.name === d.table + '_roms') || db.tables.find(x => /_roms$/.test(x.name));
+      if (!t) continue;
+      for (const r of db.rows(t.name)) {
+        if (!r.path || r.type) continue;                    // type != 0 marks a browse folder, not a game
+        const np = normPath(r.path);
+        const seg = np.split('/'); const i = seg.findIndex(s => s.toLowerCase() === 'roms');
+        const e = {
+          disp: r.disp || seg[seg.length - 1], path: r.path, np, imgpath: r.imgpath || '',
+          emu: emuDirOf(r.path) || emuDirOf(r.imgpath),
+          system: (i >= 0 && seg[i + 1]) ? seg[i + 1] : d.dir, dir: d.dir,
+          notgame: /^ZZZ\(notgame\)/i.test(r.disp || '')
+        };
+        if (LIBBY.has(np)) continue;          // same ROM listed by two caches
+        LIBBY.set(np, e); LIB.push(e);
+      }
+    } catch (err) {
+      console.warn('db failed', d.dir, err);
+      src.missing.push(d.dir + ' (unreadable cache)');
+    }
+  }
+  LIB.sort((a, b) => COLL.compare(a.system, b.system) || COLL.compare(a.disp, b.disp));
+}
+
+async function ingest(root) {
+  const cap = $('#dcap');
+  const progress = m => { cap.textContent = m; };
+  try {
+    $('#dz').classList.remove('hot');
+    dropImages();
+    const src = await scanRoot(root, progress);
+    await loadLibrary(src, progress);
+    progress('Parsing favorites…');
+    const favText = src.favFile ? await src.favFile.text() : '';
+    const sideText = src.sideFile ? await src.sideFile.text() : '';
+    const favRows = parseNdjson(favText, 'label'), sideRows = parseNdjson(sideText, 'kind');
+    src.sizes = { fav: src.favFile ? src.favFile.size : 0, side: src.sideFile ? src.sideFile.size : 0 };
+    src.parseIssues = [
+      ...favRows.bad.map(b => ({ file: 'favourite.json', ...b })),
+      ...sideRows.bad.map(b => ({ file: 'favourite-folders.json', ...b }))
+    ];
+    src.bom = !!(favRows.bom || sideRows.bom);
+    src.dupes = [...favRows.dupes.map(d => ({ file: 'favourite.json', ...d })),
+                 ...sideRows.dupes.map(d => ({ file: 'favourite-folders.json', ...d }))];
+    src.truncated = [...favRows.truncated.map(d => ({ file: 'favourite.json', ...d })),
+                     ...sideRows.truncated.map(d => ({ file: 'favourite-folders.json', ...d }))];
+    src.recovered = (favRows.recovered || 0) + (sideRows.recovered || 0);
+    src.mergedLines = (favRows.mergedLines || 0) + (sideRows.mergedLines || 0);
+    src.noTrailingNewline = !!favRows.noTrailingNewline;
+    src.crlf = !!(favRows.crlf || sideRows.crlf);
+    SRC = src;
+    const notes = buildModel(favRows, sideRows, !!src.sideHandle);
+    SRC.notes = notes;
+    reseqAll();
+    HIST = { u: [], r: [] };
+    UI = { cwd: '', sel: new Set(), q: '', lq: '', sysFilter: '', tab: 'pFolders', dirty: false,
+         sort: { scope: 'folder', key: 'label', dir: 'asc' }, sortCase: false, railOpen: false,
+         writeOrder: UI.writeOrder !== false ,
+         libSel: new Set(), libView: [], libLast: null };
+    $('#drop').classList.add('hide');
+    $('#app').classList.remove('hide');
+    render();
+    if (src.noSidecar || src.recovered || src.dupes.length || src.truncated.length || M.headerIssue || M.favs.length > 1000 || src.parseIssues.length || src.missing.length || src.wal.length || notes.length) openLoadReport();
+    else toast('Loaded ' + M.favs.length + ' favorites from ' + src.dbs.length + ' systems');
+  } catch (e) {
+    console.error(e);
+    progress(e.message || 'Could not read that folder.');
+    cap.style.color = 'var(--bad)';
+    setTimeout(() => { cap.style.color = ''; }, 6000);
+  }
+}
+
+/* ============================ 8. render ============================ */
+let VALID = { errs: [], warns: [], ok: true };
+
+function render() {
+  if (!M) return;
+  VALID = validate();
+  renderHead(); renderRail(); renderTree(); renderCrumbs(); renderTool(); renderList(); renderStatus();
+  if (UI.tab === 'pLibrary') { $('#libRows') ? refreshLib() : renderLibrary(); }
+  if (UI.tab === 'pTools') renderTools();
+  $('#bUndo').disabled = !HIST.u.length;
+  $('#bRedo').disabled = !HIST.r.length;
+  $('#dirtyDot').classList.toggle('hide', !UI.dirty);
+}
+function renderHead() {
+  const h = $('#hstat'); h.innerHTML = '';
+  const add = (k, v, cls, fn, tip) => {
+    const c = el('button', 'chip' + (fn ? ' act' : ''));
+    c.innerHTML = '<span>' + k + '</span><b class="' + (cls || '') + '">' + v + '</b>';
+    if (fn) { c.onclick = fn; c.title = tip || ''; } else c.disabled = true;
+    h.appendChild(c);
+  };
+  add('favorites', M.favs.length, '', () => { selectTab('pFolders'); UI.cwd = ''; UI.sel.clear(); render(); }, 'Show every favorite at the root');
+  add('folders', M.folders.length, '', () => selectTab('pFolders'), 'Open the folder tree');
+  if (LIB.length) add('library', LIB.length, '', () => selectTab('pLibrary'), 'Browse every game on the card');
+  if (VALID.errs.length) add('errors', VALID.errs.length, 'bad', openCheck, 'Show what is blocking the save');
+  else if (VALID.warns.length) add('warnings', VALID.warns.length, 'warnc', openCheck, 'Show the warnings');
+  else add('valid', '✓', 'okc', openCheck, 'Run the checks again');
+}
+function selectTab(id) {
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.pane === id));
+  ['pFolders', 'pLibrary', 'pTools'].forEach(p => $('#' + p).classList.toggle('hide', p !== id));
+  UI.tab = id;
+  $('#side').classList.add('open');
+  if (id === 'pLibrary') renderLibrary();
+  if (id === 'pTools') renderTools();
+}
+function renderRail() {
+  const r = $('#rail'); r.innerHTML = '';
+  const counts = new Map();
+  for (const f of M.favs) { const s = systemOf(f); counts.set(s, (counts.get(s) || 0) + 1); }
+  const libCounts = new Map();
+  for (const e of LIB) libCounts.set(e.system, (libCounts.get(e.system) || 0) + 1);
+  const names = uniq([...(SRC ? SRC.dirs.map(d => d.name) : []), ...counts.keys(), ...libCounts.keys()])
+    .filter(Boolean).sort(COLL.compare);          // plain A-Z; ALL is pinned ahead of them
+  const max = Math.max(1, ...names.map(n => counts.get(n) || 0));
+
+  const all = el('button', 'sys'); all.setAttribute('aria-pressed', UI.sysFilter === '');
+  all.innerHTML = '<span class="n">ALL</span><span class="c"><em>' + M.favs.length + '</em> favorites</span>';
+  all.onclick = () => { UI.sysFilter = ''; render(); };
+  r.appendChild(all);
+
+  for (const n of names) {
+    const has = SRC && SRC.dbs.some(d => d.dir === n);
+    const known = SRC && SRC.dirs.some(d => d.name === n);
+    const empty = SRC && SRC.empty.includes(n);
+    const b = el('button', 'sys'); b.setAttribute('aria-pressed', UI.sysFilter === n);
+    b.title = has ? (libCounts.get(n) || 0) + ' games in ' + n + '_cache6.db'
+      : empty ? 'This system folder is empty, so there is nothing to cache.'
+        : known ? 'No cache database. Open this system on the device once to build it.' : 'Not a folder on this card';
+    b.innerHTML = '<span class="n"><i class="dot ' + (has ? 'ok' : empty ? 'na' : known ? 'no' : 'na') + '"></i>' + esc(n) + '</span>' +
+      '<span class="c"><em>' + (counts.get(n) || 0) + '</em> / ' + (has ? libCounts.get(n) || 0 : '—') + '</span>' +
+      '<span class="bar" style="width:' + Math.round((counts.get(n) || 0) / max * 100) + '%"></span>';
+    b.onclick = () => { UI.sysFilter = UI.sysFilter === n ? '' : n; UI.tab === 'pLibrary' && renderLibrary(); render(); };
+    r.appendChild(b);
+  }
+
+  // The toggle sits outside the grid on its own strip, so it never interrupts the A-Z run.
+  const more = el('button', 'more');
+  more.innerHTML = (UI.railOpen ? ICO.up : ICO.down) +
+    '<span>' + (UI.railOpen ? 'Show fewer' : 'Show all ' + names.length + ' systems') + '</span>';
+  more.onclick = () => { UI.railOpen = !UI.railOpen; renderRail(); };
+  r.appendChild(more);
+
+  r.classList.add('clamped', 'hasmore');           // measure with the strip reserved, then decide
+  requestAnimationFrame(() => {
+    const over = r.scrollHeight - r.clientHeight > 2;
+    more.style.display = over ? '' : 'none';
+    r.classList.toggle('hasmore', over);
+    r.classList.toggle('clamped', over && !UI.railOpen);
+  });
+}
+
+function renderTree() {
+  const p = $('#pFolders'); p.innerHTML = '';
+  const bar = el('div'); bar.style.marginBottom = '9px';
+  const nf = el('button', 'btn wide'); nf.innerHTML = ICO.plus + '<span>New folder</span>';
+  nf.onclick = () => promptNewFolder(UI.cwd);
+  const nested = M.folders.some(f => f.parent);
+  const row = el('div', 'row2'); row.style.marginTop = '5px';
+  const ex = el('button', 'btn sm'); ex.innerHTML = ICO.expand + '<span>Expand</span>';
+  ex.title = 'Show every subfolder'; ex.disabled = !nested;
+  ex.onclick = () => { UI.open = new Set(['', ...M.folders.map(f => f.id)]); render(); };
+  const co = el('button', 'btn sm'); co.innerHTML = ICO.collapse + '<span>Collapse</span>';
+  co.title = 'Hide every subfolder'; co.disabled = !nested;
+  co.onclick = () => { UI.open = new Set(); render(); };
+  row.append(ex, co); bar.append(nf, row); p.appendChild(bar);
+  const tree = el('div', 'tree'); p.appendChild(tree);
+  UI.open = UI.open || new Set();
+  const node = (id, name, depth) => {
+    const b = el('button', 'tn'); b.style.paddingLeft = (7 + depth * 13) + 'px';
+    b.setAttribute('aria-current', UI.cwd === id);
+    const kids = childFolders(id);
+    const tw = el('span', 'tw', kids.length ? (UI.open.has(id) ? '▾' : '▸') : '');
+    tw.onclick = e => { e.stopPropagation(); UI.open.has(id) ? UI.open.delete(id) : UI.open.add(id); renderTree(); };
+    const ic = el('span'); ic.innerHTML = SVG.folder; ic.style.color = id === '' ? 'var(--fav)' : 'var(--dir)';
+    const nm = el('span', 'nm', name);
+    const ct = el('span', 'ct', String(itemsIn(id).length));
+    b.append(tw, ic, nm, ct);
+    b.onclick = () => { UI.cwd = id; UI.sel.clear(); UI.open.add(id); render(); };
+    if (id) {
+      b.oncontextmenu = e => folderMenu(e, folderById(id));
+      b.draggable = true;
+      dragSource(b, { kind: 'folder', id });
+    }
+    treeDnd(b, id, depth);
+    tree.appendChild(b);
+    if (kids.length && (UI.open.has(id) || id === '')) for (const k of kids) node(k.id, k.name, depth + 1);
+  };
+  UI.open.add('');
+  node('', 'Favorites', 0);
+  if (M.folders.length === 0) {
+    const hint = el('div', 'note'); hint.style.marginTop = '10px';
+    hint.textContent = 'No folders yet. "Split by system" under Tools turns a flat list into one folder per console.';
+    p.appendChild(hint);
+  }
+}
+function renderCrumbs() {
+  const c = $('#crumbs'); c.innerHTML = '';
+  const chain = []; let cur = UI.cwd;
+  while (cur) { const f = folderById(cur); if (!f) break; chain.unshift(f); cur = f.parent; }
+  const mk = (id, txt, now) => {
+    const b = el('button', 'cr' + (now ? ' now' : ''), txt);
+    b.onclick = () => { UI.cwd = id; UI.sel.clear(); render(); };
+    intoTarget(b, id); return b;
+  };
+  c.appendChild(mk('', 'Favorites', !chain.length));
+  chain.forEach((f, i) => {
+    c.appendChild(el('span', 'crsep', '/'));
+    c.appendChild(mk(f.id, f.name, i === chain.length - 1));
+  });
+  if (chain.length) {
+    const d = el('span', 'k'); d.style.marginLeft = '6px';
+    d.textContent = 'depth ' + depthOf(UI.cwd) + ' · ' + bytes(pathOf(UI.cwd)) + 'B path';
+    c.appendChild(d);
+  }
+}
+function renderTool() {
+  const t = $('#mtool'); t.innerHTML = '';
+  const here = folderById(UI.cwd);
+  const parent = here ? here.parent : '';
+  const up = el('button', 'btn sm ico');
+  up.innerHTML = ICO.upDir;
+  if (UI.cwd) {
+    const pname = parent ? (folderById(parent) || {}).name || 'Favorites' : 'Favorites';
+    up.title = 'Up to ' + pname + '  (Esc)';
+    up.setAttribute('aria-label', 'Up to ' + pname);
+    up.onclick = () => goUp();
+    intoTarget(up, parent);          // dropping here moves things up a level
+  } else {
+    up.disabled = true;
+    up.title = 'Already at the top';
+    up.setAttribute('aria-label', 'Already at the top');
+  }
+  t.append(up, el('div', 'vsep'));
+
+  const s = el('div', 'search');
+  const mag = el('span', 'sicon'); mag.innerHTML = ICO.search; mag.setAttribute('aria-hidden', 'true');
+  s.appendChild(mag);
+  const i = el('input', 'field'); i.placeholder = 'Filter favorites…'; i.value = UI.q; i.id = 'qbox';
+  i.oninput = () => { UI.q = i.value; renderList(); renderStatus(); };
+  s.appendChild(clearable(i)); t.appendChild(s);
+  const nf = el('button', 'btn sm', 'New folder'); nf.onclick = () => promptNewFolder(UI.cwd); t.appendChild(nf);
+  const sa = el('button', 'btn sm', 'Select all'); sa.onclick = () => { visibleItems().forEach(f => UI.sel.add(f)); render(); }; t.appendChild(sa);
+  t.appendChild(el('div', 'spacer'));
+  if (UI.sel.size) {
+    const n = el('span', 'k'); n.textContent = UI.sel.size + ' selected'; n.style.marginRight = '4px'; t.appendChild(n);
+    const mv = el('button', 'btn sm', 'Move to…'); mv.onclick = () => promptMove([...UI.sel]); t.appendChild(mv);
+    const rm = el('button', 'btn sm danger', 'Remove'); rm.onclick = () => removeSelected(); t.appendChild(rm);
+    const cl = el('button', 'btn sm ghost', 'Clear'); cl.onclick = () => { UI.sel.clear(); render(); }; t.appendChild(cl);
+  }
+}
+function goUp() {
+  if (!UI.cwd) return false;
+  const f = folderById(UI.cwd);
+  UI.cwd = f ? f.parent : '';
+  UI.sel.clear(); render();
+  return true;
+}
+function visibleItems() {
+  const q = UI.q.trim().toLowerCase();
+  return itemsIn(UI.cwd).filter(f => {
+    if (UI.sysFilter && systemOf(f) !== UI.sysFilter) return false;
+    if (!q) return true;
+    return f.label.toLowerCase().includes(q) || (f.rompath || '').toLowerCase().includes(q);
+  });
+}
+function renderList() {
+  const L = $('#list'); L.innerHTML = ''; closeMenu(); hidePop();
+  L.oncontextmenu = backgroundMenu;
+  const folders = childFolders(UI.cwd);
+  const items = visibleItems();
+  if (folders.length) {
+    L.appendChild(sect('Folders', folders.length + (M.folders.length > 256 ? ' — over the 256 limit' : '')));
+    folders.forEach((f, idx) => L.appendChild(folderRow(f, idx)));
+  }
+  L.appendChild(sect('Items', items.length + (UI.q || UI.sysFilter ? ' of ' + itemsIn(UI.cwd).length : '') +
+    (folders.length ? ' — MainUI always shows folders first' : '')));
+  if (!items.length) {
+    const e = el('div', 'note');
+    e.textContent = itemsIn(UI.cwd).length ? 'Nothing matches that filter.'
+      : 'This folder is empty. Drag favorites in, or add games from the Library tab.';
+    e.style.margin = '4px 0'; L.appendChild(e);
+  }
+  const cap = 1500;
+  items.slice(0, cap).forEach((f, idx) => L.appendChild(itemRow(f, idx)));
+  if (items.length > cap) {
+    const n = el('div', 'note');
+    n.textContent = 'Showing the first ' + cap + ' of ' + items.length + '. Filter, or split into folders, to see the rest.';
+    L.appendChild(n);
+  }
+  const pad = el('div', 'dropzone'); pad.style.height = '46px';
+  intoTarget(pad, UI.cwd); L.appendChild(pad);
+}
+function sect(a, b) {
+  const s = el('div', 'sect');
+  s.append(el('span', 'k', a), el('div', 'line'), el('span', 'k', String(b)));
+  return s;
+}
+function folderRow(f, idx) {
+  const r = el('div', 'it fold'); r.draggable = true; r.dataset.kind = 'folder'; r.dataset.id = f.id; r.dataset.idx = idx;
+  const h = el('span', 'hnd'); h.innerHTML = SVG.grip;
+  const ic = el('span'); ic.innerHTML = SVG.folder; ic.style.color = 'var(--dir)';
+  const lb = el('span', 'lbl', f.name);
+  const total = itemsIn(f.id).length, subs = childFolders(f.id).length;
+  const ct = el('span', 'cnt', total + (subs ? ' · ' + subs + ' sub' : ''));
+  const acts = el('div', 'acts');
+  acts.append(
+    icon(ICO.toTop, 'Move to top', () => act('reorder folder', () => nudgeFolder(f.id, 'top'))),
+    icon(ICO.toBottom, 'Move to bottom', () => act('reorder folder', () => nudgeFolder(f.id, 'bottom'))),
+    icon(ICO.dots, 'More', ev => folderMenu(ev, f)),
+  );
+  r.append(h, ic, lb, ct, acts);
+  r.oncontextmenu = e => folderMenu(e, f);
+  r.ondblclick = () => { UI.cwd = f.id; UI.sel.clear(); UI.open.add(f.id); render(); };
+  r.onclick = e => { if (e.target.closest('button')) return; UI.cwd = f.id; UI.sel.clear(); UI.open.add(f.id); render(); };
+  dragSource(r, { kind: 'folder', id: f.id });
+  folderDnd(r, f);
+  return r;
+}
+function itemRow(f, idx) {
+  const r = el('div', 'it'); r.draggable = true; r.dataset.kind = 'item'; r.dataset.idx = idx; r._fav = f;
+  if (UI.sel.has(f)) r.classList.add('sel');
+  if (CLIP && CLIP.mode === 'cut' && CLIP.favs.includes(f)) r.classList.add('cut');
+  const known = !f.rompath || !LIB.length || LIBBY.has(normPath(f.rompath));
+  const h = el('span', 'hnd'); h.innerHTML = SVG.grip;
+  const dot = el('span', 'dot ' + (LIB.length ? (known ? 'ok' : 'no') : 'na'));
+  const lb = el('span', 'lbl', f.label);
+  if (!known) r.classList.add('stale');
+  const tag = el('span', 'tag', systemOf(f));
+  const ty = f.type === 5 ? null : el('span', 'tag', TYPES[f.type] || ('t' + f.type));
+  const p = el('span', 'pth', relPath(f));
+  const acts = el('div', 'acts');
+  acts.append(
+    icon(ICO.toTop, 'Move to top', () => { pick(f); nudgeSelection('top'); }),
+    icon(ICO.toBottom, 'Move to bottom', () => { pick(f); nudgeSelection('bottom'); }),
+    icon(ICO.pencil, 'Edit', () => editItem(f)),
+    icon(ICO.dots, 'More', ev => itemMenu(ev, f))
+  );
+  r.append(h, dot, lb, p, tag); if (ty) r.append(ty); r.append(acts);
+  acts.addEventListener('mouseenter', () => { clearTimeout(HOVT); hidePop(); });
+  r.oncontextmenu = e => itemMenu(e, f);
+  r.onclick = e => {
+    if (e.target.closest('button')) return;
+    if (e.shiftKey && UI.lastSel) {
+      const list = visibleItems(); const a = list.indexOf(UI.lastSel), b = list.indexOf(f);
+      if (a >= 0 && b >= 0) list.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => UI.sel.add(x));
+    } else if (e.ctrlKey || e.metaKey) {
+      UI.sel.has(f) ? UI.sel.delete(f) : UI.sel.add(f); UI.lastSel = f;
+    } else {
+      const only = UI.sel.size === 1 && UI.sel.has(f);
+      UI.sel.clear(); if (!only) UI.sel.add(f); UI.lastSel = f;
+    }
+    render();
+  };
+  r.ondblclick = () => editItem(f);
+  dragSource(r, { kind: 'item', fav: f });
+  itemDnd(r, idx);
+  hoverPreview(r, () => ({
+    path: f.imgpath, label: f.label, system: systemOf(f),
+    detail: f.rompath || f.launch,
+    status: (LIB.length && !known) ? 'Not in any cache database \u2014 the ROM is probably gone' : ''
+  }));
+  return r;
+}
+function icon(svg, title, fn, cls) {
+  const b = el('button', 'btn tiny ghost ' + (cls || ''));
+  b.innerHTML = svg; b.title = title; b.setAttribute('aria-label', title);
+  b.onclick = e => { e.stopPropagation(); fn(e); };
+  return b;
+}
+function pick(f) { if (!UI.sel.has(f)) { UI.sel.clear(); UI.sel.add(f); } }
+function renderStatus() {
+  const s = $('#status'); s.innerHTML = '';
+  const sz = outputSizes(), favSize = sz.fav, sideSize = sz.side;
+  const bit = (k, v, cls) => { const d = el('span'); d.innerHTML = '<b>' + k + '</b> ' + '<span class="' + (cls || '') + '">' + v + '</span>'; s.appendChild(d); };
+  bit('favourite.json', fmtBytes(favSize) + ' · ' + M.favs.length + ' rec',
+    favSize > MAXOUT ? 'bad' : (M.favs.length > 1000 ? 'warnc' : ''));
+  bit('favourite-folders.json', fmtBytes(sideSize) + ' · ' + M.folders.length + 'f/' + M.favs.length + 'i' +
+    (SRC && SRC.noSidecar ? ' · new' : ''), sideSize > MAXOUT ? 'bad' : (SRC && SRC.noSidecar ? 'warnc' : ''));
+  bit('gen', M.generation + (UI.dirty ? ' → ' + (M.generation + 1) : ''));
+  bit('stock order', UI.writeOrder ? 'written' : 'kept as-is', UI.writeOrder ? 'okc' : 'warnc');
+  if (LIB.length) {
+    const orph = M.favs.filter(f => f.rompath && !LIBBY.has(normPath(f.rompath))).length;
+    bit('not in cache', orph, orph ? 'warnc' : 'okc');
+  }
+  if (M.staleCount) bit('stale rows', M.staleCount, 'warnc');
+  s.appendChild(el('div', 'spacer'));
+  if (VALID.errs.length) bit('blocked', VALID.errs.length + ' error' + (VALID.errs.length > 1 ? 's' : ''), 'bad');
+  else bit('ready', 'valid', 'okc');
+}
+
+/* ============================ 9. library pane ============================ */
+function renderLibrary() {
+  const p = $('#pLibrary'); p.innerHTML = '';
+  if (!LIB.length) {
+    const n = el('div', 'note');
+    n.textContent = 'No cache databases were found. Open each system once on the device to build ' +
+      'its <system>_cache6.db, then drop the folder again.';
+    p.appendChild(n); return;
+  }
+  const wrap = el('div', 'lib');
+  const s = el('div', 'search');
+  const mag = el('span', 'sicon'); mag.innerHTML = ICO.search; mag.setAttribute('aria-hidden', 'true');
+  s.appendChild(mag);
+  const i = el('input', 'field'); i.placeholder = 'Search ' + LIB.length + ' games…'; i.value = UI.lq;
+  i.oninput = () => { UI.lq = i.value; renderLibraryRows(rows); };
+  s.appendChild(clearable(i)); wrap.appendChild(s);
+  const meta = el('div', 'k'); meta.id = 'libmeta'; wrap.appendChild(meta);
+  const rows = el('div'); rows.id = 'libRows'; rows.style.cssText = 'overflow:auto;flex:1;min-height:0';
+  rows.oncontextmenu = ev => { if (!ev.target.closest('.lrow')) libBackMenu(ev); };
+  wrap.appendChild(rows); p.appendChild(wrap);
+  renderLibraryRows(rows);
+}
+const refreshLib = () => { const h = $('#libRows'); if (h) renderLibraryRows(h); };
+function libMeta(total) {
+  if (total != null) UI.libTotal = total;
+  const m = $('#libmeta'); if (!m) return;
+  const t = UI.libTotal || 0;
+  m.textContent = t + ' match' + (t === 1 ? '' : 'es') + (t > 400 ? ' — showing first 400' : '') +
+    (UI.sysFilter ? ' · ' + UI.sysFilter : '') + ' · ' + UI.libSel.size + ' selected';
+}
+// Repaint selection in place. Never re-render mid-drag: rebuilding the row under the
+// pointer cancels the drag.
+function syncLibSel() {
+  document.querySelectorAll('#libRows .lrow').forEach((n, k) => n.classList.toggle('sel', UI.libSel.has(UI.libView[k])));
+  libMeta();
+}
+
+function renderLibraryRows(host) {
+  const q = UI.lq.trim().toLowerCase();
+  const have = new Set(M.favs.filter(f => f.rompath).map(f => normPath(f.rompath)));
+  let list = LIB;
+  if (UI.sysFilter) list = list.filter(e => e.system === UI.sysFilter);
+  if (q) list = list.filter(e => e.disp.toLowerCase().includes(q) || e.np.toLowerCase().includes(q));
+  const total = list.length;
+  list = list.slice(0, 400);
+  UI.libView = list;
+  host.innerHTML = ''; hidePop();
+  libMeta(total);
+  for (const e of list) {
+    const on = have.has(e.np);
+    const r = el('div', 'lrow' + (on ? ' on' : '') + (UI.libSel.has(e) ? ' sel' : ''));
+    const st = el('span', 'st'); st.innerHTML = on ? SVG.star : SVG.staro;
+    st.title = on ? 'Remove from favorites' : 'Add to favorites';
+    st.addEventListener('mouseenter', () => { clearTimeout(HOVT); hidePop(); });
+    const nm = el('span', 'nm', e.disp);
+    if (e.notgame) nm.style.color = 'var(--faint)';
+    const tg = el('span', 'tag', e.system);
+    r.append(st, nm, tg);
+    r.onclick = ev => {
+      if (ev.target.closest('.st')) { on ? libRemove([e]) : libAdd([e], UI.cwd); return; }
+      if (ev.shiftKey && UI.libLast) {
+        const v = UI.libView, a = v.indexOf(UI.libLast), b = v.indexOf(e);
+        if (a >= 0 && b >= 0) v.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => UI.libSel.add(x));
+      } else if (ev.ctrlKey || ev.metaKey) {
+        UI.libSel.has(e) ? UI.libSel.delete(e) : UI.libSel.add(e); UI.libLast = e;
+      } else {
+        const only = UI.libSel.size === 1 && UI.libSel.has(e);
+        UI.libSel.clear(); if (!only) UI.libSel.add(e); UI.libLast = e;
+      }
+      refreshLib();
+    };
+    r.ondblclick = () => { on ? libRemove([e]) : libAdd([e], UI.cwd); };
+    r.oncontextmenu = ev => libMenu(ev, e);
+    r.draggable = true;
+    r.addEventListener('dragstart', ev => {
+      if (!UI.libSel.has(e)) { UI.libSel.clear(); UI.libSel.add(e); UI.libLast = e; syncLibSel(); }
+      DRAG = { kind: 'lib', entries: [...UI.libSel] };
+      ev.dataTransfer.effectAllowed = 'copy';
+      ev.dataTransfer.setData('text/plain', 'lib');
+      r.classList.add('dragging');
+    });
+    r.addEventListener('dragend', () => { DRAG = null; r.classList.remove('dragging'); clearMarks(); });
+    hoverPreview(r, () => ({ path: e.imgpath, label: e.disp, system: e.system, detail: e.path }));
+    host.appendChild(r);
+  }
+}
+function libAdd(entries, dest) {
+  return act('add favorites', () => {
+    let n = 0;
+    for (const e of entries) if (addFromLibrary(e, dest)) n++;
+    if (!n) { toast('Already in favorites'); return false; }
+    toast('Added ' + n + ' game' + (n > 1 ? 's' : '') + ' to ' + (dest ? pathOf(dest) : 'Favorites'));
+  });
+}
+function libRemove(entries) {
+  const nps = new Set(entries.map(e => e.np));
+  const gone = M.favs.filter(f => f.rompath && nps.has(normPath(f.rompath)));
+  if (!gone.length) return;
+  act('remove favorites', () => { removeFavs(gone); toast('Removed ' + gone.length + ' favorite' + (gone.length > 1 ? 's' : '')); });
+}
+function revealFav(entry) {
+  const f = M.favs.find(x => x.rompath && normPath(x.rompath) === entry.np);
+  if (!f) return toast('That game is not a favorite', 'err');
+  UI.q = ''; UI.sysFilter = ''; UI.cwd = f.folder; UI.sel = new Set([f]); UI.lastSel = f;
+  selectTab('pFolders'); render();
+  const row = [...document.querySelectorAll('#list .it[data-kind="item"]')].find(r => r._fav === f);
+  if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center' });
+}
+function libMenu(ev, entry) {
+  ev.preventDefault(); ev.stopPropagation();
+  if (!UI.libSel.has(entry)) { UI.libSel.clear(); UI.libSel.add(entry); UI.libLast = entry; refreshLib(); }
+  const sel = [...UI.libSel], n = sel.length;
+  const have = new Set(M.favs.filter(f => f.rompath).map(f => normPath(f.rompath)));
+  const fresh = sel.filter(e => !have.has(e.np)), already = sel.filter(e => have.has(e.np));
+  const cnt = a => a.length > 1 ? ' (' + a.length + ')' : '';
+  menu(ev.clientX, ev.clientY, [
+    { title: n > 1 ? n + ' games selected' : entry.disp.slice(0, 34) },
+    { label: 'Add to Favorites' + cnt(fresh), icon: ICO.star, disabled: !fresh.length,
+      hint: UI.cwd ? pathOf(UI.cwd).slice(-18) : 'root', fn: () => libAdd(fresh, UI.cwd) },
+    { label: 'Add to folder', icon: ICO.folderIn, disabled: !fresh.length,
+      sub: () => folderMenuTree(id => libAdd(fresh, id)) },
+    { label: 'Add to a new folder…', icon: ICO.plus, disabled: !fresh.length, fn: () => libNewFolder(fresh) },
+    '-',
+    { label: 'Show in Favorites', icon: ICO.check, disabled: n !== 1 || !already.length, fn: () => revealFav(entry) },
+    { label: 'Copy ROM path', icon: ICO.copy, disabled: n !== 1, fn: () => copyText(entry.path) },
+    { label: UI.sysFilter === entry.system ? 'Show every system' : 'Show only ' + entry.system, icon: ICO.sort,
+      fn: () => { UI.sysFilter = UI.sysFilter === entry.system ? '' : entry.system; render(); } },
+    '-',
+    { label: 'Select all ' + UI.libView.length + ' shown', icon: ICO.check,
+      fn: () => { UI.libView.forEach(x => UI.libSel.add(x)); refreshLib(); } },
+    { label: 'Select none', icon: ICO.x, disabled: !n, fn: () => { UI.libSel.clear(); refreshLib(); } },
+    '-',
+    { label: 'Remove from Favorites' + cnt(already), icon: ICO.trash, danger: true,
+      disabled: !already.length, fn: () => libRemove(already) }
+  ]);
+}
+function libBackMenu(ev) {
+  ev.preventDefault();
+  const have = new Set(M.favs.filter(f => f.rompath).map(f => normPath(f.rompath)));
+  const shownNew = UI.libView.filter(e => !have.has(e.np));
+  menu(ev.clientX, ev.clientY, [
+    { title: 'Library' + (UI.sysFilter ? ' · ' + UI.sysFilter : '') },
+    { label: 'Select all ' + UI.libView.length + ' shown', icon: ICO.check, disabled: !UI.libView.length,
+      fn: () => { UI.libView.forEach(x => UI.libSel.add(x)); refreshLib(); } },
+    { label: 'Select none', icon: ICO.x, disabled: !UI.libSel.size, fn: () => { UI.libSel.clear(); refreshLib(); } },
+    '-',
+    { label: 'Add every shown game' + (shownNew.length ? ' (' + shownNew.length + ')' : ''), icon: ICO.star,
+      disabled: !shownNew.length, fn: () => libAdd(shownNew, UI.cwd) },
+    { label: UI.sysFilter ? 'Show every system' : 'Clear the search', icon: ICO.sort,
+      disabled: !UI.sysFilter && !UI.lq, fn: () => { UI.sysFilter = ''; UI.lq = ''; render(); } }
+  ]);
+}
+function libNewFolder(entries) {
+  modal('New folder for ' + entries.length + ' game' + (entries.length > 1 ? 's' : ''), api => {
+    const i = field(api.body, 'Name', '', 'Created inside ' + (UI.cwd ? pathOf(UI.cwd) : 'Favorites') + ', then the games are added to it.', 127);
+    const go = c => { if (act('add to new folder', () => { const id = createFolderPath(i.value, UI.cwd); entries.forEach(e => addFromLibrary(e, id)); })) c(); };
+    i.onkeydown = ev => { if (ev.key === 'Enter') go(api.close); };
+    api.btn('Cancel', c => c(), 'ghost');
+    api.btn('Create and add', go, 'pri');
+  });
+}
+
+/* ---- hover preview: async, never blocks, never fights a drag or a menu ---- */
+let HOVT = 0, HOVROW = null, POP = null;
+function hidePop() { if (POP) POP.style.display = 'none'; }
+// A dialog, a drag or an open menu all outrank a hover preview.
+const popBusy = () => !!(DRAG || MENUS.length || document.querySelector('.mask'));
+function hoverPreview(node, info) {
+  node.addEventListener('mouseenter', () => {
+    if (popBusy()) return;
+    clearTimeout(HOVT); HOVROW = node;
+    HOVT = setTimeout(async () => {
+      if (HOVROW !== node || popBusy() || !node.isConnected) return;
+      const d = info();
+      const r = await imgUrl(d.path);
+      if (HOVROW !== node || popBusy() || !node.isConnected) return;   // the row may have been rebuilt
+      showPop(node, d, r);
+    }, 420);
+  });
+  node.addEventListener('mouseleave', () => {
+    if (HOVROW === node) { HOVROW = null; clearTimeout(HOVT); hidePop(); }
+  });
+}
+function showPop(node, d, r) {
+  if (!node.isConnected || popBusy()) return;
+  if (!POP) { POP = el('div', 'pop'); document.body.appendChild(POP); }
+  POP.className = 'pop' + (r.url ? '' : ' text');
+  POP.innerHTML =
+    (r.url ? '<div class="box"><img src="' + r.url + '" alt=""></div>' : '') +
+    '<div class="cap"><b>' + esc(d.label) + '</b>' + (d.system ? '<span>' + esc(d.system) + '</span>' : '') + '</div>' +
+    (d.detail ? '<div class="det">' + esc(d.detail) + '</div>' : '') +
+    (r.url ? '' : '<div class="det warnc">No box art \u00b7 ' + esc(r.miss) + '</div>') +
+    (d.status ? '<div class="det bad">' + esc(d.status) + '</div>' : '');
+  POP.style.display = 'block';
+  const rc = node.getBoundingClientRect(), pr = POP.getBoundingClientRect();
+  let x = rc.right + 10;
+  if (x + pr.width > innerWidth - 8) x = rc.left - pr.width - 10;
+  POP.style.left = Math.max(8, x) + 'px';
+  POP.style.top = Math.max(8, Math.min(rc.top + rc.height / 2 - pr.height / 2, innerHeight - pr.height - 8)) + 'px';
+}
+
+/* ============================ 10. drag & drop ============================ */
+// One drop model for both panes. DRAG says what is moving, DROP says what will happen
+// when it lands: drop INTO a folder, or reorder BEFORE/AFTER a row at that row's level.
+let DRAG = null, DROP = null, MARKED = null, LINE = null, SPRING = 0, SPRUNG = null;
+
+function dragSource(node, payload) {
+  node.addEventListener('dragstart', e => {
+    if (payload.kind === 'item') {
+      if (!UI.sel.has(payload.fav)) { UI.sel.clear(); UI.sel.add(payload.fav); syncSel(); }
+      DRAG = { kind: 'items', favs: [...UI.sel] };
+    } else DRAG = { kind: 'folder', id: payload.id };
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', payload.kind);
+    node.classList.add('dragging');
+  });
+  node.addEventListener('dragend', () => { DRAG = null; node.classList.remove('dragging'); clearMarks(); });
+}
+function syncSel() {
+  document.querySelectorAll('.it[data-kind="item"]').forEach(r => r.classList.toggle('sel', UI.sel.has(r._fav)));
+}
+function mark(node) {
+  if (MARKED === node) return;
+  if (MARKED) MARKED.classList.remove('dropinto');
+  if (node) node.classList.add('dropinto');
+  MARKED = node;
+}
+function showLine(rect, after, left) {
+  if (!LINE) { LINE = el('div', 'dropline'); document.body.appendChild(LINE); }
+  const x = left == null ? rect.left : left;
+  LINE.style.left = x + 'px';
+  LINE.style.width = Math.max(30, rect.right - x) + 'px';
+  LINE.style.top = ((after ? rect.bottom : rect.top) - 1) + 'px';
+  LINE.style.display = 'block';
+}
+function clearMarks() {
+  hidePop();
+  if (MARKED) { MARKED.classList.remove('dropinto'); MARKED = null; }
+  if (LINE) LINE.style.display = 'none';
+  clearTimeout(SPRING); SPRUNG = null;
+  DROP = null;
+}
+// Top and bottom slivers reorder; the middle drops inside.
+function zoneOf(e, node, edges) {
+  const r = node.getBoundingClientRect();
+  if (!edges) return { z: 'into', r };
+  const edge = Math.max(5, Math.min(10, r.height * 0.3));
+  if (e.clientY - r.top < edge) return { z: 'before', r };
+  if (r.bottom - e.clientY < edge) return { z: 'after', r };
+  return { z: 'into', r };
+}
+const ok = e => { e.preventDefault(); e.dataTransfer.dropEffect = DRAG && DRAG.kind === 'lib' ? 'copy' : 'move'; };
+// A folder may only sit beside a row whose parent is not itself or one of its descendants.
+const canSitBeside = f => !(f.parent && (f.parent === DRAG.id || isDescendant(f.parent, DRAG.id)));
+
+function onDrop(node) {
+  node.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); performDrop(); });
+}
+// Plain "drop inside me" target: breadcrumbs, the tree root, the empty space below the list.
+function intoTarget(node, folderId) {
+  node.addEventListener('dragover', e => {
+    if (!DRAG) return;
+    if (DRAG.kind === 'folder' && (DRAG.id === folderId || isDescendant(folderId, DRAG.id))) return;
+    ok(e); if (LINE) LINE.style.display = 'none';
+    mark(node); DROP = { op: 'into', folder: folderId };
+  });
+  node.addEventListener('dragleave', () => { if (MARKED === node) mark(null); });
+  onDrop(node);
+}
+// A folder row in the main list: three zones for folders, whole-row "into" for items.
+function folderDnd(node, f) {
+  node.addEventListener('dragover', e => {
+    if (!DRAG) return;
+    if (DRAG.kind !== 'folder') { ok(e); if (LINE) LINE.style.display = 'none'; mark(node); DROP = { op: 'into', folder: f.id }; return; }
+    if (DRAG.id === f.id) return;
+    const { z, r } = zoneOf(e, node, true);
+    if (z === 'into') {
+      if (isDescendant(f.id, DRAG.id)) return;
+      ok(e); if (LINE) LINE.style.display = 'none';
+      mark(node); DROP = { op: 'into', folder: f.id };
+    } else {
+      if (!canSitBeside(f)) return;
+      ok(e); mark(null);
+      showLine(r, z === 'after', r.left + 6);
+      DROP = { op: 'order', target: f.id, after: z === 'after' };
+    }
+  });
+  node.addEventListener('dragleave', () => { if (MARKED === node) mark(null); });
+  onDrop(node);
+}
+// An item row: items reorder around it; folders never mix in, MainUI always lists folders first.
+function itemDnd(node, idx) {
+  node.addEventListener('dragover', e => {
+    if (!DRAG || DRAG.kind === 'folder') return;
+    ok(e); mark(null);
+    const r = node.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+    showLine(r, after, r.left + 6);
+    DROP = { op: 'orderItems', at: idx + (after ? 1 : 0) };
+  });
+  onDrop(node);
+}
+// A sidebar tree node: same three zones, plus spring-loading so you can drop into a closed folder.
+function treeDnd(node, id, depth) {
+  node.addEventListener('dragover', e => {
+    if (!DRAG) return;
+    const root = id === '';
+    if (DRAG.kind === 'folder' && DRAG.id === id) return;
+    const { z, r } = zoneOf(e, node, !root && DRAG.kind === 'folder');
+    if (z === 'into') {
+      if (DRAG.kind === 'folder' && isDescendant(id, DRAG.id)) return;
+      ok(e); if (LINE) LINE.style.display = 'none';
+      mark(node); DROP = { op: 'into', folder: id };
+      if (SPRUNG !== id) {                                   // hover a closed folder to open it
+        clearTimeout(SPRING); SPRUNG = id;
+        if (childFolders(id).length && !UI.open.has(id))
+          SPRING = setTimeout(() => { UI.open.add(id); renderTree(); }, 620);
+      }
+    } else {
+      const f = folderById(id);
+      if (!f || !canSitBeside(f)) return;
+      ok(e); mark(null); clearTimeout(SPRING); SPRUNG = null;
+      showLine(r, z === 'after', r.left + 7 + depth * 13);
+      DROP = { op: 'order', target: id, after: z === 'after' };
+    }
+  });
+  node.addEventListener('dragleave', () => { if (MARKED === node) { mark(null); clearTimeout(SPRING); SPRUNG = null; } });
+  onDrop(node);
+}
+function performDrop() {
+  const d = DRAG, z = DROP;
+  DRAG = null; clearMarks();
+  if (!d || !z) return;
+  if (d.kind === 'items') {
+    if (z.op === 'into') return act('move items', () => moveItems(d.favs, z.folder, null));
+    if (z.op !== 'orderItems') return;
+    const vis = visibleItems();
+    let i = z.at, anchor = null;
+    while (i < vis.length) { if (!d.favs.includes(vis[i])) { anchor = vis[i]; break; } i++; }
+    return act('reorder', () => {
+      const list = itemsIn(UI.cwd).filter(f => !d.favs.includes(f));
+      const at = anchor ? list.indexOf(anchor) : list.length;
+      return moveItems(d.favs, UI.cwd, at < 0 ? list.length : at);
+    });
+  }
+  if (d.kind === 'lib') {
+    if (z.op === 'into') return libAdd(d.entries, z.folder);
+    if (z.op !== 'orderItems') return;
+    const anchor = visibleItems()[z.at] || null;           // resolve before anything is added
+    return act('add favorites', () => {
+      const added = [];
+      for (const e of d.entries) { const f = addFromLibrary(e, UI.cwd); if (f) added.push(f); }
+      if (!added.length) { toast('Already in favorites'); return false; }
+      const list = itemsIn(UI.cwd).filter(f => !added.includes(f));
+      const at = anchor ? list.indexOf(anchor) : list.length;
+      moveItems(added, UI.cwd, at < 0 ? list.length : at);
+      toast('Added ' + added.length + ' game' + (added.length > 1 ? 's' : '') + ' here');
+    });
+  }
+  if (z.op === 'into') return act('move folder', () => moveFolder(d.id, z.folder));
+  if (z.op === 'order') return act('reorder folder', () => reorderFolder(d.id, z.target, z.after));
+}
+// Drop a folder beside another: adopt that row's parent, then take the slot next to it.
+function reorderFolder(id, targetId, after) {
+  const f = folderById(id), t = folderById(targetId);
+  if (!f || !t || id === targetId) return false;
+  if (t.parent === id || isDescendant(t.parent, id)) throw new Error('A folder cannot move inside its own subtree.');
+  if (f.parent !== t.parent) moveFolder(id, t.parent);     // throws on depth, name or path problems
+  const sibs = childFolders(t.parent).filter(x => x.id !== id);
+  const at = Math.max(0, Math.min(sibs.length, sibs.indexOf(t) + (after ? 1 : 0)));
+  sibs.splice(at, 0, f);
+  sibs.forEach((x, k) => x.order = k);
+  return true;
+}
+function setupListDnd() {
+  const L = $('#list');
+  L.addEventListener('dragover', e => {                    // gaps and section headers, once no row has claimed it
+    if (!DRAG || DRAG.kind === 'folder') return;
+    if (e.target.closest('.it,.dropzone')) return;
+    ok(e); if (LINE) LINE.style.display = 'none';
+    mark(L); DROP = { op: 'into', folder: UI.cwd };
+  });
+  L.addEventListener('drop', e => { e.preventDefault(); performDrop(); });
+  L.addEventListener('dragleave', e => { if (!L.contains(e.relatedTarget)) clearMarks(); });
+  $('#pFolders').addEventListener('dragleave', e => {
+    if (!$('#pFolders').contains(e.relatedTarget)) clearMarks();
+  });
+  document.addEventListener('dragend', clearMarks);
+}
+
+/* ============================ 11. modal plumbing ============================ */
+function modal(title, build, opts) {
+  opts = opts || {};
+  clearTimeout(HOVT); HOVROW = null; hidePop();
+  const mask = el('div', 'mask');
+  const m = el('div', 'modal');
+  const h = el('header'); h.innerHTML = '<h2>' + esc(title) + '</h2>'; m.appendChild(h);
+  const body = el('div', 'mbody'); m.appendChild(body);
+  const foot = el('div', 'mfoot'); m.appendChild(foot);
+  const close = () => { mask.remove(); document.removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  document.addEventListener('keydown', key);
+  mask.onclick = e => { if (e.target === mask) close(); };
+  const api = {
+    body, foot, close,
+    btn(label, fn, cls) { const b = el('button', 'btn ' + (cls || ''), label); b.onclick = () => fn(close); foot.appendChild(b); return b; }
+  };
+  build(api);
+  if (!foot.children.length) api.btn('Close', c => c());
+  mask.appendChild(m); document.body.appendChild(mask);
+  const f = m.querySelector('input,select,textarea,button.pri'); if (f) setTimeout(() => f.focus(), 20);
+  return api;
+}
+function field(host, label, value, hint, max) {
+  const l = el('label', 'f');
+  const k = el('span', 'k'); k.innerHTML = '<span>' + esc(label) + '</span><span class="bytes"></span>';
+  const i = el('input', 'field'); i.value = value == null ? '' : value;
+  l.append(k, clearable(i));
+  if (hint) { const h = el('div', 'bytes', hint); h.style.color = 'var(--faint)'; l.appendChild(h); }
+  const upd = () => {
+    if (!max) return;
+    const b = bytes(i.value); const s = k.querySelector('.bytes');
+    s.textContent = b + ' / ' + max + ' B'; s.classList.toggle('over', b > max);
+  };
+  i.addEventListener('input', upd); upd();
+  host.appendChild(l);
+  return i;
+}
+// Image path plus a live thumbnail read straight off the card.
+function imageField(host, value) {
+  const row = el('div', 'imgfield');
+  const box = el('div', 'thumb');
+  const col = el('div', 'imgcol');
+  const k = el('span', 'k');
+  k.innerHTML = '<span>Image path</span><span class="bytes"></span>';
+  const i = el('input', 'field'); i.value = value == null ? '' : value;
+  const meta = el('div', 'bytes'); meta.style.color = 'var(--faint)';
+  col.append(k, clearable(i), meta);
+  row.append(box, col); host.appendChild(row);
+  const counter = () => {
+    const b = bytes(i.value), sp = k.querySelector('.bytes');
+    sp.textContent = b + ' / 1023 B'; sp.classList.toggle('over', b > 1023);
+  };
+  const paint = r => {
+    if (r.url) {
+      box.innerHTML = '<img src="' + r.url + '" alt="">';
+      meta.textContent = 'Found on the card' + (r.size ? ' · ' + fmtBytes(r.size) : '');
+    } else {
+      box.innerHTML = '<span class="noimg">no art</span>';
+      meta.textContent = 'No preview — ' + r.miss + '.';
+    }
+  };
+  let t = 0;
+  // Debounce typing, never the first paint. A path already in the cache needs no wait either.
+  const refresh = now => {
+    clearTimeout(t);
+    const p = i.value;
+    const cached = imgPeek(p);
+    if (cached) return paint(cached);
+    const go = async () => {
+      box.innerHTML = '<span class="noimg">checking</span>';
+      const r = await imgUrl(p);
+      if (i.value === p) paint(r);
+    };
+    if (now) go(); else t = setTimeout(go, 280);
+  };
+  i.addEventListener('input', () => { counter(); refresh(false); });
+  counter(); refresh(true);
+  return i;
+}
+// A checkbox whose state sticks in PREFS for the rest of the session.
+function prefBox(host, key, title, desc) {
+  const l = el('label', 'opt');
+  const i = el('input'); i.type = 'checkbox'; i.checked = !!PREFS[key];
+  i.onchange = () => { PREFS[key] = i.checked; };
+  l.append(i, Object.assign(el('div'), { innerHTML: '<div class="t">' + esc(title) + '</div><div class="d">' + esc(desc) + '</div>' }));
+  host.appendChild(l);
+  return i;
+}
+function confirmBox(title, msg, okLabel, fn, danger, skipKey) {
+  if (skipKey && SKIP[skipKey]) return fn();
+  modal(title, api => {
+    const n = el('div', 'note' + (danger ? ' err' : '')); n.textContent = msg; api.body.appendChild(n);
+    let cb = null;
+    if (skipKey) {
+      const l = el('label', 'opt');
+      cb = el('input'); cb.type = 'checkbox';
+      l.append(cb, Object.assign(el('div'), { innerHTML: '<div class="t">Don\'t ask me again</div>' +
+        '<div class="d">Skips this confirmation for the rest of the session. Reloading the page brings it back, and undo always works.</div>' }));
+      api.body.appendChild(l);
+    }
+    api.btn('Cancel', c => c(), 'ghost');
+    api.btn(okLabel, c => { if (cb && cb.checked) SKIP[skipKey] = true; c(); fn(); }, danger ? 'danger' : 'pri');
+  });
+}
+function folderPicker(title, onPick, excludeSubtreeOf) {
+  modal(title, api => {
+    const tree = el('div', 'tree'); api.body.appendChild(tree);
+    const node = (id, name, depth) => {
+      if (excludeSubtreeOf && (id === excludeSubtreeOf || isDescendant(id, excludeSubtreeOf))) return;
+      const b = el('button', 'tn'); b.style.paddingLeft = (7 + depth * 14) + 'px';
+      const ic = el('span'); ic.innerHTML = SVG.folder; ic.style.color = id === '' ? 'var(--fav)' : 'var(--dir)';
+      b.append(ic, el('span', 'nm', name), el('span', 'ct', String(itemsIn(id).length)));
+      b.onclick = () => { api.close(); onPick(id); };
+      tree.appendChild(b);
+      for (const k of childFolders(id)) node(k.id, k.name, depth + 1);
+    };
+    node('', 'Favorites (root)', 0);
+    api.btn('Cancel', c => c(), 'ghost');
+  });
+}
+
+/* ============================ 12. item / folder dialogs ============================ */
+function promptNewFolder(parent) {
+  modal('New folder in ' + (parent ? pathOf(parent) : 'Favorites'), api => {
+    const i = field(api.body, 'Name', '', 'Use a/b/c to build a chain of folders in one go. MainUI strips leading dots, ">" and spaces.', 127);
+    const note = el('div', 'note'); note.textContent = 'Folders live only in favourite-folders.json. Nothing on the card is moved.';
+    api.body.appendChild(note);
+    prefBox(api.body, 'enterNew', 'Open the new folder',
+      'Leave this off to stay where you are, which is quicker when you are creating several folders in a row. ' +
+      'Your choice is remembered until you reload the page.');
+    const go = c => {
+      if (act('new folder', () => {
+        const id = createFolderPath(i.value, parent);
+        if (PREFS.enterNew) { UI.cwd = id; UI.sel.clear(); }
+      })) c();
+    };
+    i.onkeydown = e => { if (e.key === 'Enter') go(api.close); };
+    api.btn('Cancel', c => c(), 'ghost');
+    api.btn('Create folder', go, 'pri');
+  });
+}
+function promptRename(f) {
+  modal('Rename folder', api => {
+    const i = field(api.body, 'Name', f.name, 'Folder id ' + f.id + ' stays the same, so items keep their place.', 127);
+    const go = c => { if (act('rename folder', () => renameFolder(f.id, i.value))) c(); };
+    i.onkeydown = e => { if (e.key === 'Enter') go(api.close); };
+    api.btn('Cancel', c => c(), 'ghost');
+    api.btn('Rename', go, 'pri');
+  });
+}
+function promptMove(favs) {
+  folderPicker('Move ' + favs.length + ' item' + (favs.length > 1 ? 's' : '') + ' to…',
+    id => act('move items', () => moveItems(favs, id, null)));
+}
+function removeSelected() {
+  const n = UI.sel.size; if (!n) return;
+  confirmBox('Remove ' + n + ' favorite' + (n > 1 ? 's' : '') + '?',
+    'This only removes the favorite entries. The ROM files stay exactly where they are.',
+    'Remove', () => { const s = [...UI.sel]; UI.sel.clear(); act('remove items', () => removeFavs(s)); }, true, 'delItem');
+}
+function editItem(f) {
+  modal('Edit favorite', api => {
+    const lbl = field(api.body, 'Label', f.label, 'Must be unique across every favorite — MainUI corrupts its list when two labels match exactly.', 127);
+    const rom = field(api.body, 'ROM path', f.rompath, 'The identity key. Changing it re-keys the sidecar row.', 1023);
+    const img = imageField(api.body, f.imgpath);
+    const lau = field(api.body, 'Launch', f.launch, 'Opaque MainUI value. Leave it alone unless you know the system moved.', 511);
+    const tl = el('label', 'f'); tl.innerHTML = '<span class="k">Type</span>';
+    const sel = el('select', 'field');
+    for (const [v, n] of Object.entries(TYPES)) { const o = el('option', '', n + ' (' + v + ')'); o.value = v; if (+v === f.type) o.selected = true; sel.appendChild(o); }
+    tl.appendChild(sel); api.body.appendChild(tl);
+    if (Object.keys(f.extra || {}).length) {
+      const n = el('div', 'note');
+      n.textContent = 'Keeping ' + Object.keys(f.extra).length + ' unknown field(s) from the original line: ' + Object.keys(f.extra).join(', ');
+      api.body.appendChild(n);
+    }
+    if (f.rompath && LIB.length && !LIBBY.has(normPath(f.rompath))) {
+      const n = el('div', 'note err'); n.textContent = 'No cache database lists this ROM. Either the file is gone, or that system has not been opened on the device since it changed.';
+      api.body.appendChild(n);
+    }
+    api.btn('Cancel', c => c(), 'ghost');
+    api.btn('Save item', c => {
+      const label = lbl.value;
+      if (!label.trim()) return toast('A label is required', 'err');
+      if (M.favs.some(x => x !== f && x.label === label)) return toast('Another favorite already uses that exact label', 'err');
+      act('edit item', () => {
+        f.label = label; f.rompath = rom.value; f.imgpath = img.value; f.launch = lau.value; f.type = +sel.value;
+      });
+      c();
+    }, 'pri');
+  });
+}
+
+/* ============================ 13. tools pane ============================ */
+function renderTools() {
+  const p = $('#pTools'); p.innerHTML = '';
+  const group = (title, ...kids) => { const g = el('div', 'grp'); g.appendChild(el('span', 'k', title)); kids.forEach(k => g.appendChild(k)); p.appendChild(g); return g; };
+  const wide = (label, fn) => { const b = el('button', 'btn wide', label); b.onclick = fn; return b; };
+
+  // --- sorting: every choice lives in UI.sort, so re-rendering never resets it ---
+  const g1 = el('div');
+  const sel = (prop, opts) => {
+    const s = el('select', 'field');
+    opts.forEach(([v, n]) => { const o = el('option', '', n); o.value = v; s.appendChild(o); });
+    s.value = UI.sort[prop];
+    s.onchange = () => { UI.sort[prop] = s.value; };
+    return s;
+  };
+  const scope = sel('scope', [['folder', 'This folder'], ['deep', 'This folder + subfolders'], ['all', 'Everything'], ['sel', 'Selection only']]);
+  const key = sel('key', [['label', 'By name'], ['system', 'By system, then name'], ['type', 'By type, then name'], ['path', 'By ROM path'], ['reverse', 'Reverse current order']]);
+  const dir = sel('dir', [['asc', 'A \u2192 Z'], ['desc', 'Z \u2192 A']]);
+  const grid = el('div', 'row2'); grid.style.margin = '5px 0'; grid.append(key, dir);
+  const cs = el('label', 'opt'); cs.style.padding = '7px 9px';
+  const ci = el('input'); ci.type = 'checkbox'; ci.checked = UI.sortCase;
+  ci.onchange = () => { UI.sortCase = ci.checked; };
+  cs.append(ci, Object.assign(el('div'), { innerHTML:
+    '<div class="t" style="font-size:12.5px">Case sensitive</div>' +
+    '<div class="d" style="font-size:11.5px">Off sorts NOCASE</div>' }));
+  g1.append(scope, grid, cs);
+  group('Sort items', g1,
+    wide('Sort items now', () => sortItems(UI.sort.scope, UI.sort.key, UI.sort.dir)),
+    wide('Sort folders by name', () => act('sort folders', () => {
+      const targets = UI.sort.scope === 'all' ? ['', ...M.folders.map(f => f.id)] : [UI.cwd];
+      for (const t of targets) {
+        const kids = childFolders(t).sort((a, b) => nameCmp(a.name, b.name) * (UI.sort.dir === 'desc' ? -1 : 1));
+        kids.forEach((f, i) => f.order = i);
+      }
+    })));
+
+  // --- structure ---
+  group('Structure',
+    wide('Split into one folder per system', () => splitBySystem()),
+    wide('Flatten everything to root', () => confirmBox('Flatten?', 'Every favorite moves to the root of Favorites. Folders are kept but end up empty.', 'Flatten', () => act('flatten', () => { M.favs.forEach(f => f.folder = ''); }))),
+    wide('Delete all empty folders', () => act('prune folders', () => {
+      let n = 0;
+      for (; ;) {
+        const dead = M.folders.filter(f => !itemsIn(f.id).length && !childFolders(f.id).length);
+        if (!dead.length) break;
+        dead.forEach(f => { M.folders = M.folders.filter(x => x.id !== f.id); n++; });
+      }
+      if (!n) { toast('No empty folders'); return false; }
+      toast('Deleted ' + n + ' empty folder' + (n > 1 ? 's' : ''));
+    })));
+
+  // --- cleanup ---
+  const orph = LIB.length ? M.favs.filter(f => f.rompath && !LIBBY.has(normPath(f.rompath))) : [];
+  group('Clean up',
+    wide('Show missing from the cache' + (orph.length ? ' (' + orph.length + ')' : ''), () => showOrphans()),
+    wide('Tidy titles — drop (USA) etc', () => bulkRename(
+      'Tidy titles',
+      'Removes trailing bracketed groups from every label: region, revision, language and dump flags. ' +
+      '"Metal Slug (USA, Europe) (Rev A)" becomes "Metal Slug". Anything that would end up empty, too long, ' +
+      'or identical to another favorite is left untouched, because MainUI corrupts the whole file when two ' +
+      'labels match exactly.',
+      f => cleanTitle(f.label), 'tidy titles')),
+    wide('Prefix every title with its system', () => {
+      const sys = knownSystems();
+      bulkRename('Prefix with system',
+        'Rewrites labels as "SYSTEM - Title", taking the system from the ROM path. An existing system prefix ' +
+        'is replaced rather than stacked, so running this twice is safe. Labels that would pass 127 bytes or ' +
+        'clash with another favorite are left alone.',
+        f => {
+          const s = systemOf(f);
+          const base = stripSysPrefix(f.label, sys);
+          return (!s || s === '\u2014') ? base : s + ' - ' + base;
+        }, 'prefix with system');
+    }),
+    wide('Make duplicate labels unique', () => act('dedupe labels', () => {
+      const seen = new Set(); let n = 0;
+      for (const f of M.favs.slice().sort((a, b) => a._i - b._i)) {
+        if (seen.has(f.label)) { f.label = disambiguate(f); n++; }
+        seen.add(f.label);
+      }
+      if (!n) { toast('Every label is already unique'); return false; }
+      toast('Renamed ' + n + ' duplicate label' + (n > 1 ? 's' : ''));
+    })),
+    wide('Repair and validate…', () => openCheck()),
+    wide('Remove every favorite', () => confirmBox('Remove every favorite?',
+      'All ' + M.favs.length + ' entries go. Folders are kept, matching what MainUI does on "clear favorites".',
+      'Remove all', () => act('clear favorites', () => { M.favs = []; UI.sel.clear(); }), true)));
+
+  // --- card ---
+  const g4 = group('This card');
+  const info = el('div'); info.style.cssText = 'font:400 11px var(--mono);color:var(--dim);line-height:1.7';
+  info.innerHTML =
+    '<div>systems <b style="color:var(--tx)">' + (SRC ? SRC.dirs.length : 0) + '</b> · caches <b style="color:var(--tx)">' + (SRC ? SRC.dbs.length : 0) + '</b></div>' +
+    '<div>library <b style="color:var(--tx)">' + LIB.length + '</b> games</div>' +
+    '<div>write access <b style="color:var(--' + (SRC && SRC.canWrite ? 'ok' : 'warn') + ')">' + (SRC && SRC.canWrite ? 'yes' : 'download only') + '</b></div>' +
+    '<div>folder support <b style="color:var(--' + (SRC && SRC.noSidecar ? 'warn' : 'ok') + ')">' +
+      (SRC && SRC.noSidecar ? 'sidecar missing — stock MainUI' : 'sidecar present') + '</b></div>' +
+    (SRC && SRC.missing.length ? '<div style="color:var(--warn)">no cache: ' + esc(SRC.missing.join(', ')) + '</div>' : '') +
+    (SRC && SRC.empty.length ? '<div>empty: ' + esc(SRC.empty.slice(0, 8).join(', ')) + (SRC.empty.length > 8 ? '…' : '') + '</div>' : '') +
+    (SRC && SRC.ignored.length ? '<div>ignored: ' + esc(SRC.ignored.slice(0, 8).join(', ')) + '</div>' : '');
+  g4.appendChild(info);
+  g4.appendChild(wide('Load a different folder', () => {
+    if (UI.dirty) confirmBox('Discard changes?', 'You have unsaved edits. Loading another folder throws them away.', 'Discard', reset, true);
+    else reset();
+  }));
+}
+function sortItems(scope, key, dir) {
+  const mul = dir === 'desc' ? -1 : 1;
+  const cmp = (a, b) => {
+    switch (key) {
+      case 'system': return (COLL.compare(systemOf(a), systemOf(b)) || nameCmp(a.label, b.label)) * mul;
+      case 'type': return ((a.type - b.type) || nameCmp(a.label, b.label)) * mul;
+      case 'path': return nameCmp(a.rompath || a.launch, b.rompath || b.launch) * mul;
+      case 'reverse': return (b.order - a.order);
+      default: return nameCmp(a.label, b.label) * mul;
+    }
+  };
+  act('sort', () => {
+    if (scope === 'sel') {
+      if (UI.sel.size < 2) { toast('Select at least two items first', 'err'); return false; }
+      const sel = [...UI.sel].sort(cmp);
+      const byFolder = new Map();
+      for (const f of sel) { const a = byFolder.get(f.folder) || []; a.push(f); byFolder.set(f.folder, a); }
+      for (const [fid, group] of byFolder) {
+        const slots = itemsIn(fid).map((f, i) => ({ f, i })).filter(x => group.includes(x.f)).map(x => x.i);
+        const ordered = group.slice().sort(cmp);
+        const list = itemsIn(fid);
+        slots.forEach((slot, k) => list[slot] = ordered[k]);
+        list.forEach((f, i) => f.order = i);
+      }
+      return;
+    }
+    const targets = scope === 'all' ? ['', ...M.folders.map(f => f.id)]
+      : scope === 'deep' ? [UI.cwd, ...subtreeIds(UI.cwd).slice(1)]
+        : [UI.cwd];
+    for (const t of targets) itemsIn(t).sort(cmp).forEach((f, i) => f.order = i);
+  });
+}
+function splitBySystem() {
+  modal('Split into one folder per system', api => {
+    const n = el('div', 'note');
+    n.textContent = 'Each favorite moves into a folder named after its system, taken from the ROM path. Existing folders with the same name are reused.';
+    api.body.appendChild(n);
+    const scope = el('select', 'field');
+    [['root', 'Only items at the root'], ['all', 'Every favorite, everywhere'], ['sel', 'Selection only']]
+      .forEach(([v, t]) => { const o = el('option', '', t); o.value = v; scope.appendChild(o); });
+    const l = el('label', 'f'); l.innerHTML = '<span class="k">Which items</span>'; l.appendChild(scope);
+    api.body.appendChild(l);
+    const preview = el('div', 'rep'); api.body.appendChild(preview);
+    const calc = () => {
+      const src = scope.value === 'all' ? M.favs : scope.value === 'sel' ? [...UI.sel] : itemsIn('');
+      const by = new Map();
+      for (const f of src) { const s = systemOf(f); by.set(s, (by.get(s) || 0) + 1); }
+      preview.innerHTML = '';
+      if (!by.size) { preview.appendChild(el('div', '', 'Nothing to move.')); return; }
+      [...by.entries()].sort((a, b) => b[1] - a[1]).forEach(([s, c]) => {
+        const d = el('div');
+        d.innerHTML = '<span class="ic" style="color:var(--dir)">▸</span><span>' + esc(s) + '</span><span class="ms">' + c + ' item' + (c > 1 ? 's' : '') + '</span>';
+        preview.appendChild(d);
+      });
+    };
+    scope.onchange = calc; calc();
+    api.btn('Cancel', c => c(), 'ghost');
+    api.btn('Split', c => {
+      c();
+      act('split by system', () => {
+        const src = scope.value === 'all' ? M.favs.slice() : scope.value === 'sel' ? [...UI.sel] : itemsIn('');
+        const map = new Map();
+        for (const f of src) {
+          const s = systemOf(f) || 'Other';
+          if (!map.has(s)) {
+            const found = M.folders.find(x => x.parent === '' && x.name === s);
+            map.set(s, found ? found.id : createFolder(s, ''));
+          }
+          f.folder = map.get(s);
+        }
+        toast('Sorted into ' + map.size + ' folder' + (map.size > 1 ? 's' : ''));
+      });
+    }, 'pri');
+  });
+}
+function showOrphans() {
+  const orph = M.favs.filter(f => f.rompath && !LIBBY.has(normPath(f.rompath)));
+  modal('Favorites missing from the cache', api => {
+    if (!LIB.length) { api.body.appendChild(note('No cache database was loaded, so nothing can be checked.', 'err')); return; }
+    if (!orph.length) { api.body.appendChild(note('Every favorite matches a ROM in the system caches.', 'ok')); return; }
+    api.body.appendChild(note('These ' + orph.length + ' favorite(s) point at a ROM no cache database knows about. Either the file is gone, or that system has not been browsed on the device since it changed — visit it once and reload before deleting.'));
+    const list = el('div', 'rep');
+    for (const f of orph) {
+      const d = el('div');
+      d.innerHTML = '<span class="ic" style="color:var(--bad)">✕</span><span class="trunc">' + esc(f.label) + '</span><span class="ms">' + esc(systemOf(f)) + '</span>';
+      list.appendChild(d);
+    }
+    api.body.appendChild(list);
+    api.btn('Close', c => c(), 'ghost');
+    api.btn('Select them', c => { c(); UI.sel = new Set(orph); UI.cwd = orph[0].folder; render(); }, '');
+    api.btn('Remove all ' + orph.length, c => { c(); act('remove missing', () => removeFavs(orph)); }, 'danger');
+  });
+}
+function note(text, kind) { const n = el('div', 'note' + (kind ? ' ' + kind : '')); n.textContent = text; return n; }
+
+/* ============================ 14. repair ============================ */
+function repairPlan() {
+  const plan = [];
+  const dupLabels = new Map();
+  for (const f of M.favs) { const a = dupLabels.get(f.label) || []; a.push(f); dupLabels.set(f.label, a); }
+  const dl = [...dupLabels.values()].filter(a => a.length > 1);
+  if (dl.length) plan.push({ n: dl.reduce((s, a) => s + a.length - 1, 0), t: 'Rename duplicate labels', fn: () => { const seen = new Set(); for (const f of M.favs.slice().sort((a, b) => a._i - b._i)) { if (seen.has(f.label)) f.label = disambiguate(f); seen.add(f.label); } } });
+
+  const seenId = new Set(), dupId = [];
+  for (const f of M.favs.slice().sort((a, b) => a._i - b._i)) { const k = identOf(f); if (seenId.has(k)) dupId.push(f); seenId.add(k); }
+  if (dupId.length) plan.push({ n: dupId.length, t: 'Drop duplicate entries (same type + path)', fn: () => removeFavs(dupId) });
+
+  const noLabel = M.favs.filter(f => !String(f.label || '').trim());
+  if (noLabel.length) plan.push({ n: noLabel.length, t: 'Rebuild empty labels from the ROM filename', fn: () => noLabel.forEach(f => {
+    const base = (normPath(f.rompath || f.launch).split('/').pop() || 'Game').replace(/\.[^.]+$/, '');
+    f.label = ''; f.label = uniqueLabel(base || 'Game', f);
+  }) });
+
+  const badType = M.favs.filter(f => ![3, 5, 17, 24].includes(f.type));
+  if (badType.length) plan.push({ n: badType.length, t: 'Set unknown item types to 5 (Game)', fn: () => badType.forEach(f => f.type = 5) });
+
+  const badName = M.folders.filter(f => f.name.includes('/') || CTRL.test(f.name) || !f.name);
+  if (badName.length) plan.push({ n: badName.length, t: 'Clean illegal characters from folder names', fn: () => badName.forEach(f => { f.name = normName(f.name.replace(/\//g, '-').replace(CTRL, '')) || 'Folder'; f.name = uniqueFolderName(f.name, f.parent, f.id); }) });
+
+  const badId = M.folders.filter(f => !/^[A-Za-z0-9_-]{1,15}$/.test(f.id));
+  if (badId.length) plan.push({
+    n: badId.length, t: 'Give folders with invalid ids a new id', fn: () => {
+      const taken = new Set(M.folders.map(f => f.id));
+      for (const f of badId) { const old = f.id, nid = newId(taken); f.id = nid; M.folders.forEach(c => { if (c.parent === old) c.parent = nid; }); M.favs.forEach(i => { if (i.folder === old) i.folder = nid; }); }
+    }
+  });
+
+  const lost = M.folders.filter(f => f.parent && !M.folders.some(p => p.id === f.parent));
+  if (lost.length) plan.push({ n: lost.length, t: 'Move folders with a missing parent to root', fn: () => lost.forEach(f => { f.parent = ''; f.name = uniqueFolderName(f.name, '', f.id); }) });
+
+  const cyc = M.folders.filter(f => depthOf(f.id) < 0 && f.parent && M.folders.some(p => p.id === f.parent));
+  if (cyc.length) plan.push({ n: cyc.length, t: 'Break parent cycles by moving to root', fn: () => cyc.forEach(f => { f.parent = ''; f.name = uniqueFolderName(f.name, '', f.id); }) });
+
+  const deep = M.folders.filter(f => depthOf(f.id) > 3);
+  if (deep.length) plan.push({ n: deep.length, t: 'Move folders deeper than three levels to root', fn: () => deep.forEach(f => { f.parent = ''; f.name = uniqueFolderName(f.name, '', f.id); }) });
+
+  const sibDup = [];
+  for (const f of M.folders) { const s = M.folders.filter(x => x.parent === f.parent && x.name === f.name); if (s.length > 1 && s[0] !== f) sibDup.push(f); }
+  if (sibDup.length) plan.push({ n: sibDup.length, t: 'Rename folders that clash with a sibling', fn: () => sibDup.forEach(f => f.name = uniqueFolderName(f.name, f.parent, f.id)) });
+
+  const orphanAssign = M.favs.filter(f => f.folder && !M.folders.some(x => x.id === f.folder));
+  if (orphanAssign.length) plan.push({ n: orphanAssign.length, t: 'Move items out of missing folders to root', fn: () => orphanAssign.forEach(f => f.folder = '') });
+
+  const longPath = M.folders.filter(f => bytes(pathOf(f.id)) > 255);
+  if (longPath.length) plan.push({ n: longPath.length, t: 'Shorten folder paths over 255 bytes', fn: () => longPath.forEach(f => { while (bytes(pathOf(f.id)) > 255 && f.name.length > 1) f.name = f.name.slice(0, -1); }) });
+
+  const longLabel = M.favs.filter(f => bytes(f.label) > 127);
+  if (longLabel.length) plan.push({ n: longLabel.length, t: 'Shorten labels over 127 bytes', fn: () => longLabel.forEach(f => { while (bytes(f.label) > 127) f.label = f.label.slice(0, -1); f.label = uniqueLabel(f.label.trim(), f); }) });
+
+  const wrongEmu = M.favs.filter(f => {
+    const le = emuDirOf(f.launch), pe = emuDirOf(f.rompath) || emuDirOf(f.imgpath);
+    return le && pe && le !== pe;
+  });
+  if (wrongEmu.length) plan.push({
+    n: wrongEmu.length, t: 'Point launch at the emulator folder the ROM paths name', fn: () => {
+      for (const f of wrongEmu) {
+        const pe = emuDirOf(f.rompath) || emuDirOf(f.imgpath);
+        const twin = M.favs.find(x => x !== f && x.launch && emuDirOf(x.launch) === pe);
+        f.launch = twin ? twin.launch : f.launch.replace(/\/Emu\/[^/]+\//, '/Emu/' + pe + '/');
+      }
+    }
+  });
+  if (M.headerIssue) plan.push({ n: 1, t: 'Write a clean schema-1 sidecar header', fn: () => { M.headerIssue = ''; } });
+  if (M.staleCount) plan.push({ n: M.staleCount, t: 'Drop sidecar rows with no matching favorite', fn: () => { M.staleCount = 0; } });
+  return plan;
+}
+/* ---- bulk label rewrites ---- */
+// Strip trailing "(...)" and "[...]" groups: region, revision, language, dump flags.
+const TAGGRP = /\s*[([][^()[\]]*[)\]]\s*$/;
+function cleanTitle(raw) {
+  let t = String(raw == null ? '' : raw).trim();
+  for (let i = 0; i < 8; i++) {
+    const n = t.replace(TAGGRP, '').trim();
+    if (n === t || !n) break;                     // stop if nothing changed, or it would empty the label
+    t = n;
+  }
+  return t.replace(/[\s\-\u2013\u2014,:;]+$/, '').trim();
+}
+function knownSystems() {
+  const set = new Set();
+  for (const f of M.favs) { const s = systemOf(f); if (s && s !== '\u2014') set.add(s.toUpperCase()); }
+  if (SRC) for (const d of SRC.dirs) set.add(d.name.toUpperCase());
+  for (const e of LIB) set.add(String(e.system).toUpperCase());
+  return set;
+}
+// "GB - Tetris" -> "Tetris", so the prefix script can be run twice without doubling up.
+function stripSysPrefix(label, systems) {
+  const m = /^([A-Za-z0-9]{1,12})\s*-\s*(\S.*)$/.exec(String(label || ''));
+  return (m && systems.has(m[1].toUpperCase())) ? m[2].trim() : String(label || '');
+}
+// Propose new labels, then resolve them against every label that will exist afterwards.
+function planRename(favs, fn) {
+  const others = new Set(M.favs.filter(f => !favs.includes(f)).map(f => f.label));
+  const plan = [];
+  for (const f of favs) {
+    let to = fn(f), why = '';
+    to = String(to == null ? '' : to).trim();
+    if (!to) { to = f.label; why = 'nothing left'; }
+    else if (bytes(to) > 127) { to = f.label; why = 'over 127 bytes'; }
+    else if (to !== f.label && others.has(to)) { to = f.label; why = 'name already taken'; }
+    if (!why && to !== f.label) others.add(to);
+    else others.add(f.label);
+    plan.push({ f, from: f.label, to, why });
+  }
+  return plan;
+}
+function bulkRename(title, blurb, fn, actName) {
+  modal(title, api => {
+    api.body.appendChild(note(blurb));
+    const hasSel = UI.sel.size > 0;
+    let scope = hasSel ? 'sel' : 'all';
+    const list = el('div', 'rep');
+    const sum = el('div', 'bytes'); sum.style.color = 'var(--dim)';
+    let plan = [];
+    const build = () => {
+      const favs = scope === 'sel' ? [...UI.sel] : M.favs.slice().sort((a, b) => a._i - b._i);
+      plan = planRename(favs, fn);
+      const changed = plan.filter(p => p.to !== p.from);
+      const held = plan.filter(p => p.why);
+      list.innerHTML = '';
+      if (!changed.length) list.appendChild(Object.assign(el('div'), { textContent: 'Nothing would change.' }));
+      changed.slice(0, 80).forEach(p => {
+        const d = el('div');
+        d.innerHTML = '<span class="ic" style="color:var(--ok)">\u2192</span>' +
+          '<span class="trunc">' + esc(p.to) + '</span><span class="ms">' + esc(p.from.slice(0, 34)) + '</span>';
+        list.appendChild(d);
+      });
+      if (changed.length > 80) list.appendChild(Object.assign(el('div'), { textContent: '…and ' + (changed.length - 80) + ' more' }));
+      held.slice(0, 12).forEach(p => {
+        const d = el('div');
+        d.innerHTML = '<span class="ic" style="color:var(--warn)">\u2022</span>' +
+          '<span class="trunc">' + esc(p.from) + '</span><span class="ms">kept \u2014 ' + p.why + '</span>';
+        list.appendChild(d);
+      });
+      sum.textContent = changed.length + ' of ' + plan.length + ' would be renamed' +
+        (held.length ? ' · ' + held.length + ' left alone to keep every label unique' : '');
+      if (apply) { apply.disabled = !changed.length; apply.textContent = 'Rename ' + changed.length; }
+    };
+    if (hasSel) {
+      const l = el('label', 'f'); l.innerHTML = '<span class="k">Which favorites</span>';
+      const sc = el('select', 'field');
+      [['sel', UI.sel.size + ' selected'], ['all', 'All ' + M.favs.length + ' favorites']]
+        .forEach(([v, t]) => { const o = el('option', '', t); o.value = v; sc.appendChild(o); });
+      sc.onchange = () => { scope = sc.value; build(); };
+      l.appendChild(sc); api.body.appendChild(l);
+    }
+    api.body.appendChild(sum);
+    api.body.appendChild(list);
+    api.btn('Cancel', c => c(), 'ghost');
+    const apply = api.btn('Rename', c => {
+      c();
+      act(actName, () => { plan.forEach(p => { if (p.to !== p.from) p.f.label = p.to; }); });
+    }, 'pri');
+    build();
+  });
+}
+
+function openCheck() {
+  const v = validate();
+  const plan = repairPlan();
+  modal('Check and repair', api => {
+    if (v.ok && !v.warns.length && !plan.length) api.body.appendChild(note('Both files are valid. Nothing to repair.', 'ok'));
+    const listOf = (arr, icon, colour) => {
+      const d = el('div', 'rep');
+      arr.slice(0, 200).forEach(x => {
+        const r = el('div');
+        r.innerHTML = '<span class="ic" style="color:' + colour + '">' + icon + '</span><span>' + esc(x.m) + '</span>' + (x.n ? '<span class="ms">×' + x.n + '</span>' : '');
+        d.appendChild(r);
+      });
+      if (arr.length > 200) d.appendChild(el('div', '', '…and ' + (arr.length - 200) + ' more'));
+      return d;
+    };
+    if (v.errs.length) { api.body.appendChild(el('span', 'k', 'Blocking — save is disabled')); api.body.appendChild(listOf(v.errs, '✕', 'var(--bad)')); }
+    if (v.warns.length) { api.body.appendChild(el('span', 'k', 'Worth a look')); api.body.appendChild(listOf(v.warns, '!', 'var(--warn)')); }
+    if (plan.length) {
+      api.body.appendChild(el('span', 'k', 'Automatic repairs'));
+      const d = el('div', 'rep');
+      plan.forEach(p => { const r = el('div'); r.innerHTML = '<span class="ic" style="color:var(--ok)">↺</span><span>' + esc(p.t) + '</span><span class="ms">×' + p.n + '</span>'; d.appendChild(r); });
+      api.body.appendChild(d);
+      api.body.appendChild(note('Orders are always renumbered from 0 on save, and folder/fpath fields are never written back to favourite.json.'));
+    }
+    api.btn('Close', c => c(), 'ghost');
+    if (plan.length) api.btn('Apply ' + plan.length + ' repair' + (plan.length > 1 ? 's' : ''), c => {
+      c(); act('repair', () => { plan.forEach(p => p.fn()); toast('Applied ' + plan.length + ' repair' + (plan.length > 1 ? 's' : '')); });
+      setTimeout(openCheck, 120);
+    }, 'pri');
+  });
+}
+function openLoadReport() {
+  modal('Loaded with notes', api => {
+    const s = SRC;
+    if (s.noSidecar) {
+      api.body.appendChild(note('favourite-folders.json is not on this card.\n' +
+        'That file is where folders live, and only a MainUI patched for favorites folders ever creates it — ' +
+        'so this looks like a stock build.\n' +
+        'Everything else works normally: reordering, renaming, editing and removing favorites all change ' +
+        'favourite.json itself, so they will apply on the device. Folders you build here will be saved to a new ' +
+        'favourite-folders.json, but MainUI will ignore that file until you install a patched build.'));
+    }
+    if (s.recovered) {
+      api.body.appendChild(note('Recovered ' + s.recovered + ' record(s) from ' + s.mergedLines +
+        ' collapsed line(s). This is the MainUI duplicate-label bug (OnionUI/Onion issue 61): when two favorites ' +
+        'share an identical label, MainUI rewrites the whole file onto one line. The result is still valid JSON, ' +
+        'so a plain reader sees a single favorite and the rest look lost — they were not. Run Check and repair to ' +
+        'make the labels unique, then save, and the file is whole again.', 'ok'));
+    }
+    if (s.noTrailingNewline) api.body.appendChild(note('The file did not end with a newline. MainUI appends the next ' +
+      'favorite onto the last line when that happens, which is how this corruption starts. Saving fixes it.'));
+    if (M.headerIssue) api.body.appendChild(note('favourite-folders.json is not a valid schema-1 sidecar: ' +
+      M.headerIssue + '.\nIts folders were loaded so you can look at them, but MainUI may have been ignoring this file. ' +
+      'Saving is blocked until you accept the repair under Check, which writes a clean header.', 'err'));
+    if (s.truncated.length) {
+      api.body.appendChild(note('Closed ' + s.truncated.length + ' record(s) that stopped mid-object — the file ends, ' +
+        'or a line ends, part way through a JSON record. The missing closing brace was added so the fields that ' +
+        'survive can be read, but whatever came after the cut is gone for good. Check these entries before saving, ' +
+        'because saving writes the repaired version back.', 'err'));
+      const d = el('div', 'rep');
+      s.truncated.slice(0, 20).forEach(x => { const r = el('div');
+        r.innerHTML = '<span class="ic">' + esc(x.file) + ':' + x.line + '</span><span class="trunc">' +
+          esc(x.raw.slice(0, 80)) + '</span><span class="ms">' + x.depth + ' brace' + (x.depth > 1 ? 's' : '') + ' added</span>';
+        d.appendChild(r); });
+      api.body.appendChild(d);
+    }
+    if (s.dupes.length) {
+      api.body.appendChild(note('Found ' + s.dupes.length + ' record(s) with a repeated JSON key, for example ' +
+        s.dupes[0].keys.join(', ') + '. Only the last value of each survives parsing, so the record may not mean what ' +
+        'it looks like. Check those entries before saving.', 'err'));
+      const d = el('div', 'rep');
+      s.dupes.slice(0, 20).forEach(x => { const r = el('div');
+        r.innerHTML = '<span class="ic">' + esc(x.file) + ':' + x.line + '</span><span class="trunc">' +
+          esc(x.raw.slice(0, 80)) + '</span><span class="ms">' + esc(x.keys.join(', ')) + '</span>';
+        d.appendChild(r); });
+      api.body.appendChild(d);
+    }
+    if (M.favs.length > 1000) api.body.appendChild(note('This card has ' + M.favs.length + ' favorites. ' +
+      'MainUI rebuilds the whole list every time the favorites screen opens, so it gets noticeably slow on the ' +
+      'device past roughly a thousand. Folders do not help — it is the record count that costs.'));
+    if (s.parseIssues.length) {
+      api.body.appendChild(note('Skipped ' + s.parseIssues.length + ' line(s) that were not valid JSON. They will not survive a save — copy the originals first if they matter.', 'err'));
+      const d = el('div', 'rep');
+      s.parseIssues.slice(0, 30).forEach(b => { const r = el('div'); r.innerHTML = '<span class="ic">' + esc(b.file) + ':' + b.line + '</span><span class="trunc">' + esc(b.raw.slice(0, 90)) + '</span><span class="ms">' + b.why + '</span>'; d.appendChild(r); });
+      api.body.appendChild(d);
+    }
+    if (s.missing.length) {
+      api.body.appendChild(note('No cache database in: ' + s.missing.join(', ') + '.\nIn a patched MainUI you can press SELECT in the main menu, then "Rebuild game lists". Or you can manually open each of those systems once on the device so MainUI builds its <system>_cache6.db, then drop the folder again. Until then, favorites for those systems cannot be checked against real files.'));
+    }
+    if (s.ignored.length) api.body.appendChild(note('Ignored ' + s.ignored.length + ' folder(s) that are not system folders: ' +
+      s.ignored.slice(0, 14).join(', ') + (s.ignored.length > 14 ? '…' : '') +
+      '.\nMainUI only treats upper-case letters and digits as a system.'));
+    if (s.wal.length) api.body.appendChild(note('These caches were left in write-ahead mode: ' + s.wal.join(', ') + '. Recent changes may sit in a -wal file this page cannot read. Shut the device down cleanly for an exact picture.'));
+    if (s.bom) api.body.appendChild(note('A byte-order mark was found and will be dropped — MainUI expects UTF-8 without one.'));
+    if (s.crlf) api.body.appendChild(note('Windows line endings were found. Saving rewrites the files with LF.'));
+    (s.notes || []).forEach(n => api.body.appendChild(note(n)));
+    if (!s.canWrite) api.body.appendChild(note('This browser cannot write back to the folder, so saving downloads the two files instead. Chrome or Edge over http://localhost gives you direct writing.'));
+    api.btn('Got it', c => c(), 'pri');
+  });
+}
+
+/* ============================ 15. save ============================ */
+let LASTSTAMP = '', STAMPN = 0;
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const base = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' +
+    p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  if (base === LASTSTAMP) return base + '-' + (++STAMPN);   // two saves in the same second
+  LASTSTAMP = base; STAMPN = 0;
+  return base;
+}
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json;charset=utf-8' }));
+  const a = el('a'); a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+async function writeFile(dirHandle, name, text) {
+  const fh = await dirHandle.getFileHandle(name, { create: true });
+  const w = await fh.createWritable();
+  await w.write(new Blob([text], { type: 'application/json' }));
+  await w.close();
+}
+function openSave() {
+  const v = validate();
+  const gen = (M.generation + 1) % 2147483647;
+  const favText = serializeFav(UI.writeOrder), sideText = serializeSide(gen);
+  modal('Save favorites', api => {
+    if (!v.ok) {
+      api.body.appendChild(note(v.errs.length + ' problem(s) must be fixed before saving. Writing an invalid file can make MainUI drop your folders.', 'err'));
+      const d = el('div', 'rep');
+      v.errs.slice(0, 12).forEach(e => { const r = el('div'); r.innerHTML = '<span class="ic" style="color:var(--bad)">✕</span><span>' + esc(e.m) + '</span>'; d.appendChild(r); });
+      api.body.appendChild(d);
+      api.btn('Close', c => c(), 'ghost');
+      api.btn('Open repair', c => { c(); openCheck(); }, 'pri');
+      return;
+    }
+	/*
+    const reach = el('div', 'rep');
+    const row = (ic, col, what, where) => '<div><span class="ic" style="color:' + col + '">' + ic +
+      '</span><span>' + what + '</span><span class="ms">' + where + '</span></div>';
+    reach.innerHTML =
+      row('✓', 'var(--ok)', 'Removed, renamed and added games', 'stock + patched') +
+      row(UI.writeOrder ? '✓' : '✕', UI.writeOrder ? 'var(--ok)' : 'var(--bad)', 'Order and sorting',
+          UI.writeOrder ? 'stock + patched' : 'patched only') +
+      row('✕', 'var(--bad)', 'Folders and folder names', 'patched only');
+    api.body.appendChild(el('span', 'k', 'What reaches the device'));
+    api.body.appendChild(reach);
+    api.body.appendChild(note('Stock OnionOS reads favourite.json and nothing else, so anything living only in ' +
+      'favourite-folders.json is invisible there. Removals and edits change favourite.json itself, so those always apply.'));	
+	*/
+
+    const wo = el('label', 'opt');
+    const woi = el('input'); woi.type = 'checkbox'; woi.checked = UI.writeOrder;
+    wo.append(woi, Object.assign(el('div'), { innerHTML:
+      '<div class="t">Write the display order into favourite.json</div>' +
+      '<div class="d">Rewrites the file so records sit in the order shown here — folder contents first, ' +
+      'in folder order, then loose items. That is how your sorting reaches a stock build. ' +
+      'Patched builds take order from favourite-folders.json either way, so this changes nothing for them.</div>' }));
+    woi.onchange = () => { UI.writeOrder = woi.checked; api.close(); openSave(); };
+    api.body.appendChild(wo);
+
+    const sizes = el('div', 'rep');
+    sizes.innerHTML =
+      '<div><span class="ic">favourite.json</span><span>' + M.favs.length + ' records</span><span class="ms">' + fmtBytes(bytes(favText)) + '</span></div>' +
+      '<div><span class="ic">favourite-folders.json</span><span>' + M.folders.length + ' folders · ' + M.favs.length + ' assignments' +
+        (SRC.noSidecar ? ' — new file' : '') + '</span><span class="ms">' + fmtBytes(bytes(sideText)) + '</span></div>' +
+      '<div><span class="ic">generation</span><span>' + M.generation + ' → ' + gen + '</span></div>';
+    api.body.appendChild(sizes);
+    if (v.warns.length) api.body.appendChild(note(v.warns.length + ' warning(s) — safe to save, but worth a look under Check.'));
+
+    let mode = SRC.canWrite ? 'card' : 'dl';
+    const opts = el('div'); opts.style.cssText = 'display:flex;flex-direction:column;gap:7px';
+    const mk = (val, title, desc, on, dis) => {
+      const l = el('label', 'opt');
+      const i = el('input'); i.type = 'radio'; i.name = 'savemode'; i.value = val; i.checked = on; i.disabled = !!dis;
+      const t = el('div'); t.innerHTML = '<div class="t">' + title + '</div><div class="d">' + desc + '</div>';
+      l.append(i, t); i.onchange = () => { mode = val; }; if (dis) l.style.opacity = .5;
+      opts.appendChild(l);
+    };
+    mk('card', 'Write to the card', 'Replaces both files in the folder you dropped.', mode === 'card', !SRC.canWrite);
+    mk('dl', 'Download both files', 'Saves to your downloads folder so you can copy them over yourself.', mode === 'dl');
+    api.body.appendChild(opts);
+
+    const bk = el('label', 'opt');
+    const bi = el('input'); bi.type = 'checkbox'; bi.checked = true;
+    bk.append(bi, Object.assign(el('div'), { innerHTML: '<div class="t">Keep a timestamped backup</div><div class="d">Copies the current files to <span class="mono">favourite.json.YYYYMMDD-HHMMSS.bak</span> before overwriting, and refreshes <span class="mono">favourite-folders.json.bak</span>.</div>' }));
+    api.body.appendChild(bk);
+    api.body.appendChild(note('When the write finishes, eject the card through your operating system before pulling it out, so the changes are flushed rather than left in a write cache.'));
+
+    api.btn('Cancel', c => c(), 'ghost');
+    api.btn('Save', async (c) => {
+      let published = false;
+      try {
+        const favOut = serializeFav(UI.writeOrder), sideOut = serializeSide(gen);
+        if (mode === 'dl') {
+          download('favourite.json', favOut);
+          setTimeout(() => download('favourite-folders.json', sideOut), 350);
+          toast('Downloaded both files');
+        } else {
+          const dh = SRC.root.handle;
+          if (dh.requestPermission) {
+            const perm = await dh.requestPermission({ mode: 'readwrite' });
+            if (perm !== 'granted') throw new Error('Write permission was declined');
+          }
+          if (bi.checked) {
+            const st = stamp();
+            if (SRC.favHandle) await writeFile(dh, 'favourite.json.' + st + '.bak', await (await SRC.favHandle.file()).text());
+            if (SRC.sideHandle) {
+              const cur = await (await SRC.sideHandle.file()).text();
+              await writeFile(dh, 'favourite-folders.json.' + st + '.bak', cur);
+            }
+          }
+          await writeFile(dh, 'favourite.json', favOut);
+          await writeFile(dh, 'favourite-folders.json', sideOut);
+          published = true;                       // from here on the card already holds the new data
+          toast('Written to the card');
+        }
+        if (mode === 'card') SRC.noSidecar = false;                       // it exists now
+        if (UI.writeOrder) displayOrder().forEach((f, i) => f._i = i);   // model now matches the file on disk
+        M.generation = gen; MODELV++; UI.dirty = false;
+        // Everything below is housekeeping. Failing here does not un-write the two files.
+        if (mode === 'card') {
+          try { await writeFile(SRC.root.handle, 'favourite-folders.json.bak', sideOut); }
+          catch (err2) { console.warn(err2); toast('Saved, but the sidecar backup could not be refreshed', 'err'); }
+        }
+        try {
+          SRC.favHandle = await SRC.root.child('favourite.json');
+          SRC.sideHandle = await SRC.root.child('favourite-folders.json');
+        } catch (err3) { console.warn(err3); }
+        render(); c();
+      } catch (e) {
+        console.error(e);
+        if (published) {
+          // Both files reached the card; only the tidy-up afterwards went wrong.
+          M.generation = gen; MODELV++; UI.dirty = false; render(); c();
+          toast('Saved, but the tidy-up afterwards failed: ' + (e.message || 'unknown error'), 'err');
+        } else toast(e.message || 'Save failed', 'err');
+      }
+    }, 'pri');
+  });
+}
+
+/* ============================ 15b. clipboard ============================ */
+// A game can live in exactly one folder: the sidecar keys assignments on (type, key) and the
+// spec forbids duplicates, so pasting an item that is already a favorite MOVES it rather than
+// making a second copy. favourite.json therefore never gains a duplicate record.
+const CLIP_TAG = '#onionos-favorites/v1';
+const CLIP_MAX = 2000;
+let CLIP = null;                        // { mode:'copy'|'cut', favs:[...] } — this tab only
+
+function clipOrder(favs) {
+  return favs.slice().sort((a, b) => COLL.compare(a.folder, b.folder) || a.order - b.order || a._i - b._i);
+}
+function clipPayload(favs) {
+  return CLIP_TAG + '\n' + favs.map(f => {
+    const o = { label: f.label, launch: f.launch, type: f.type };
+    if (f.imgpath) o.imgpath = f.imgpath;
+    if (f.rompath) o.rompath = f.rompath;
+    for (const k of Object.keys(f.extra || {})) if (!(k in o)) o[k] = f.extra[k];
+    return JSON.stringify(o);
+  }).join('\n') + '\n';
+}
+function clipParse(text) {
+  if (!text) return null;
+  const t = text.replace(/^\ufeff/, '');
+  if (t.slice(0, CLIP_TAG.length) !== CLIP_TAG) return null;
+  const rows = parseNdjson(t.slice(CLIP_TAG.length).replace(/^\r?\n/, ''), 'label');
+  const out = rows.filter(r => r && typeof r === 'object' && typeof r.label === 'string' && r.label.trim());
+  return out.length ? out.slice(0, CLIP_MAX) : null;
+}
+// Turn a pasted line into a record, dropping anything that breaks the format.
+function clipRecord(r) {
+  const type = Number.isInteger(r.type) ? r.type : parseInt(r.type, 10);
+  if (![3, 5, 17, 24].includes(type)) return null;
+  const str = v => typeof v === 'string' ? v : (v == null ? '' : String(v));
+  const rec = {
+    label: str(r.label), launch: str(r.launch), type,
+    rompath: str(r.rompath), imgpath: str(r.imgpath),
+    extra: {}, folder: '', order: 0, _i: 0
+  };
+  if (!rec.launch) return null;
+  if (CTRL.test(rec.label + rec.launch + rec.rompath + rec.imgpath)) return null;
+  if (bytes(rec.label) > 127 || bytes(rec.launch) > 511) return null;
+  if (bytes(rec.rompath) > 1023 || bytes(rec.imgpath) > 1023) return null;
+  for (const k of Object.keys(r)) if (!(k in rec) && k !== 'folder' && k !== 'fpath') rec.extra[k] = r[k];
+  return rec;
+}
+// Only act on our own shortcuts when the user is not typing and no dialog is up.
+function clipReady(e) {
+  if (!M || document.querySelector('.mask')) return false;
+  const t = e.target;
+  if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return false;
+  if (t && t.closest && t.closest('#pLibrary')) return false;     // main window only
+  return true;
+}
+function clipMark() {
+  document.querySelectorAll('#list .it[data-kind="item"]').forEach(r =>
+    r.classList.toggle('cut', !!(CLIP && CLIP.mode === 'cut' && CLIP.favs.includes(r._fav))));
+}
+function clipClear() { if (CLIP) { CLIP = null; clipMark(); } }
+
+function doCopy(e, cut) {
+  if (!clipReady(e)) return;
+  const favs = clipOrder([...UI.sel].filter(f => M.favs.includes(f)));
+  if (!favs.length) return;
+  e.preventDefault();
+  CLIP = { mode: cut ? 'cut' : 'copy', favs };
+  // Cut stays in this tab, so the system clipboard is deliberately left untouched.
+  if (!cut && e.clipboardData) e.clipboardData.setData('text/plain', clipPayload(favs));
+  clipMark();
+  toast((cut ? 'Cut ' : 'Copied ') + favs.length + ' favorite' + (favs.length > 1 ? 's' : '') +
+    (cut ? '' : ' — paste works in other tabs too'));
+}
+function doPaste(e) {
+  if (!clipReady(e)) return;
+  if (CLIP && CLIP.mode === 'cut') { e.preventDefault(); return pasteLocal(CLIP.favs, true); }
+  const ext = clipParse(e.clipboardData ? e.clipboardData.getData('text/plain') : '');
+  if (ext) { e.preventDefault(); return pasteRecords(ext); }
+  if (CLIP) { e.preventDefault(); return pasteLocal(CLIP.favs, false); }
+}
+function pasteLocal(favs, isCut) {
+  const live = favs.filter(f => M.favs.includes(f));
+  if (!live.length) { clipClear(); return toast('Those favorites are no longer here', 'err'); }
+  const staying = live.filter(f => f.folder === UI.cwd).length;
+  act('paste', () => {
+    moveItems(live, UI.cwd, null);
+    const where = UI.cwd ? pathOf(UI.cwd) : 'Favorites';
+    if (staying === live.length) toast(live.length > 1 ? 'Already here — moved to the end' : 'Already here');
+    else toast('Moved ' + live.length + ' to ' + where + (isCut ? '' : ' — a game can only be in one folder'));
+  });
+  if (isCut) clipClear(); else clipMark();
+}
+function pasteRecords(rows) {
+  act('paste', () => {
+    let added = 0, moved = 0, bad = 0;
+    for (const r of rows) {
+      const rec = clipRecord(r);
+      if (!rec) { bad++; continue; }
+      const dup = M.favs.find(f => identOf(f) === identOf(rec));
+      if (dup) { dup.folder = UI.cwd; dup.order = 1e9 + added + moved; moved++; continue; }
+      rec.label = uniqueLabel(rec.label);
+      rec.folder = UI.cwd; rec.order = 1e9 + added + moved; rec._i = M.favs.length;
+      M.favs.push(rec); added++;
+    }
+    if (!added && !moved) { toast(bad ? 'Nothing in that paste was usable' : 'Nothing to paste', 'err'); return false; }
+    const bits = [];
+    if (added) bits.push('added ' + added);
+    if (moved) bits.push('moved ' + moved + ' already here');
+    if (bad) bits.push(bad + ' skipped');
+    toast('Paste: ' + bits.join(', '));
+  });
+}
+
+function rescan() {
+  const root = SRC && SRC.root;
+  if (!root) return;
+  const go = () => { const r = root; reset(); ingest(r); };
+  if (!UI.dirty) return go();
+  confirmBox('Re-read the card?',
+    'Everything you have changed since loading will be thrown away and both files read fresh from disk. ' +
+    'This cannot be undone. Use it after editing the card elsewhere, or to pick up a cache database you have ' +
+    'just rebuilt on the device.',
+    'Discard and re-read', go, true);
+}
+
+/* ============================ 16. boot ============================ */
+function reset() {
+  M = null; SRC = null; LIB = []; LIBBY = new Map(); HIST = { u: [], r: [] }; dropImages(); hidePop();
+  $('#app').classList.add('hide'); $('#drop').classList.remove('hide');
+  $('#dcap').textContent = 'Reads favourite.json, favourite-folders.json, each *_cache6.db and the box art in the Imgs folders.';
+}
+function wireDrop() {
+  const dz = $('#dz'), zone = $('#drop');
+  ['dragenter', 'dragover'].forEach(t => zone.addEventListener(t, e => { e.preventDefault(); dz.classList.add('hot'); }));
+  zone.addEventListener('dragleave', e => { if (e.target === zone) dz.classList.remove('hot'); });
+  zone.addEventListener('drop', async e => {
+    e.preventDefault();
+    const items = [...e.dataTransfer.items].filter(i => i.kind === 'file');
+    // grab handles synchronously — dataTransfer is emptied as soon as we await
+    const pending = items.map(i => i.getAsFileSystemHandle ? i.getAsFileSystemHandle() : Promise.resolve(i.webkitGetAsEntry()));
+    const got = await Promise.all(pending);
+    const dir = got.find(g => g && (g.kind === 'directory' || g.isDirectory));
+    if (!dir) { $('#dcap').textContent = 'That was a file. Drop the whole Roms folder.'; dz.classList.remove('hot'); return; }
+    ingest(dir.kind ? wrapHandle(dir) : wrapEntry(dir));
+  });
+  $('#bPick').onclick = async () => {
+    if (window.showDirectoryPicker) {
+      try { ingest(wrapHandle(await window.showDirectoryPicker({ id: 'onionroms', mode: 'readwrite' }))); }
+      catch (e) { if (e.name !== 'AbortError') toast(e.message, 'err'); }
+    } else $('#fPick').click();
+  };
+  $('#bPickAlt').onclick = () => $('#fPick').click();
+  $('#fPick').onchange = e => { if (e.target.files.length) ingest(wrapFileList(e.target.files)); };
+  const can = !!window.showDirectoryPicker;
+  $('#bPick').textContent = can ? 'Choose folder…' : 'Choose folder…';
+  $('#bPickAlt').classList.toggle('hide', !can);   // without the picker, the primary button already is this
+  $('#dmode').innerHTML = can
+    ? 'Chromium detected — “Choose folder…” opens the folder itself, so Save can write straight back to the card.'
+    : 'This browser can read a folder but not write to it, so Save will download the two files for you to copy over.';
+}
+function wireApp() {
+  $('#bUndo').onclick = undo;
+  $('#bRedo').onclick = redo;
+  $('#bSave').onclick = () => openSave();
+  $('#bCheck').onclick = () => openCheck();
+  $('#bRescan').onclick = () => rescan();
+  $('#burger').onclick = () => $('#side').classList.toggle('open');
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => selectTab(t.dataset.pane));
+  setupListDnd();
+  document.addEventListener('copy', e => doCopy(e, false));
+  document.addEventListener('cut', e => doCopy(e, true));
+  document.addEventListener('paste', doPaste);
+  document.addEventListener('dragstart', hidePop, true);
+  document.addEventListener('scroll', hidePop, true);
+  window.addEventListener('blur', closeMenu);
+  let rt = 0;
+  window.addEventListener('resize', () => {
+    closeMenu();
+    clearTimeout(rt); rt = setTimeout(() => { if (M) renderRail(); }, 140);
+  });
+  $('#list').addEventListener('scroll', closeMenu, { passive: true });
+  document.addEventListener('keydown', e => {
+    if (!M || document.querySelector('.mask')) return;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); openSave(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); $('#qbox') && $('#qbox').focus(); return; }
+    if (typing) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      if (UI.tab === 'pLibrary' && UI.libView.length) { UI.libView.forEach(x => UI.libSel.add(x)); refreshLib(); }
+      else { visibleItems().forEach(f => UI.sel.add(f)); render(); }
+      return;
+    }
+    if (e.key === 'Delete' || e.key === 'Backspace') { if (UI.sel.size) { e.preventDefault(); removeSelected(); } return; }
+    if (e.key === 'F2' && UI.sel.size === 1) { editItem([...UI.sel][0]); return; }
+    if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      if (!UI.sel.size) return;
+      e.preventDefault();
+      nudgeSelection(e.shiftKey ? (e.key === 'ArrowUp' ? 'top' : 'bottom') : (e.key === 'ArrowUp' ? 'up' : 'down'));
+      return;
+    }
+    if (e.key === 'Escape') {
+      const busy = MENUS.length || UI.sel.size || UI.libSel.size || CLIP;
+      closeMenu(); clipClear(); UI.sel.clear(); UI.libSel.clear();
+      if (busy) { render(); return; }
+      if (UI.q) { UI.q = ''; render(); return; }
+      goUp();
+      return;
+    }
+  });
+  window.addEventListener('beforeunload', e => { if (UI.dirty) { e.preventDefault(); e.returnValue = ''; } });
+}
+wireDrop(); wireApp();
+
+
+/* ============================ 17. ordering nudges ============================ */
+function nudgeItems(favs, where) {
+  const byFolder = new Map();
+  for (const f of favs) { const a = byFolder.get(f.folder) || []; a.push(f); byFolder.set(f.folder, a); }
+  for (const [fid, group] of byFolder) {
+    const list = itemsIn(fid), set = new Set(group);
+    const moving = list.filter(f => set.has(f)), rest = list.filter(f => !set.has(f));
+    let out;
+    if (where === 'top') out = [...moving, ...rest];
+    else if (where === 'bottom') out = [...rest, ...moving];
+    else {
+      out = list.slice();
+      const idx = moving.map(f => out.indexOf(f)).sort((a, b) => where === 'up' ? a - b : b - a);
+      for (const i of idx) {
+        const j = where === 'up' ? i - 1 : i + 1;
+        if (j < 0 || j >= out.length || set.has(out[j])) continue;
+        const t = out[i]; out[i] = out[j]; out[j] = t;
+      }
+    }
+    out.forEach((f, i) => f.order = i);
+  }
+}
+function nudgeFolder(id, where) {
+  const f = folderById(id); if (!f) return false;
+  const sibs = childFolders(f.parent), i = sibs.indexOf(f);
+  const out = sibs.slice(); out.splice(i, 1);
+  if (where === 'top') out.unshift(f);
+  else if (where === 'bottom') out.push(f);
+  else out.splice(Math.max(0, Math.min(out.length, i + (where === 'up' ? -1 : 1))), 0, f);
+  out.forEach((x, k) => x.order = k);
+}
+function nudgeSelection(where) {
+  if (!UI.sel.size) return;
+  act('move ' + where, () => nudgeItems([...UI.sel], where));
+}
+
+/* ============================ 18. context menu ============================ */
+let MENUS = [];                 // every open panel: the root menu plus any flyouts
+let FLYT = 0;                   // grace timer, so a diagonal mouse path doesn't kill a flyout
+function closeMenu() { clearTimeout(FLYT); MENUS.forEach(n => n.remove()); MENUS = []; }
+function closeDeeper(depth) {
+  MENUS.filter(n => +n.dataset.depth > depth).forEach(n => n.remove());
+  MENUS = MENUS.filter(n => +n.dataset.depth <= depth);
+}
+// Each panel is its own fixed-position element on <body>. Flyouts must NOT be children of
+// their parent panel: .menu scrolls long lists, and a child placed outside its box gets clipped.
+function menuPanel(items, depth) {
+  const m = el('div', 'menu'); m.dataset.depth = depth;
+  if (depth > 0) m.addEventListener('mouseenter', () => clearTimeout(FLYT));
+  m.addEventListener('contextmenu', e => e.preventDefault());
+  m.addEventListener('scroll', () => closeDeeper(depth), { passive: true });
+  for (const g of items) {
+    if (g === '-') { m.appendChild(el('div', 'msep')); continue; }
+    if (g.title) { m.appendChild(el('div', 'mtitle', g.title)); continue; }
+    const b = el('button', 'mi' + (g.danger ? ' danger' : ''));
+    if (g.disabled) b.setAttribute('disabled', '');
+    const ic = el('span', 'ic'); ic.innerHTML = g.icon || ''; b.appendChild(ic);
+    b.appendChild(el('span', 'lb', g.label));
+    if (g.sub) {
+      b.classList.add('hassub');
+      const c = el('span', 'hint'); c.innerHTML = ICO.chevR; b.appendChild(c);
+      const open = () => {
+        clearTimeout(FLYT);
+        if (MENUS.some(n => +n.dataset.depth === depth + 1 && n.dataset.owner === g.label)) return;
+        closeDeeper(depth);
+        m.querySelectorAll('.mi.hassub.open').forEach(x => x.classList.remove('open'));
+        const fly = menuPanel(typeof g.sub === 'function' ? g.sub() : g.sub, depth + 1);
+        fly.dataset.owner = g.label;
+        placeFly(fly, b, m);
+        b.classList.add('open');
+      };
+      b.addEventListener('mouseenter', open);
+      b.addEventListener('focus', open);
+      b.addEventListener('click', e => {
+        e.stopPropagation();
+        if (MENUS.some(n => +n.dataset.depth > depth)) { closeDeeper(depth); b.classList.remove('open'); }
+        else open();
+      });
+    } else {
+      if (g.hint) b.appendChild(el('span', 'hint', g.hint));
+      b.addEventListener('mouseenter', () => {
+        if (!MENUS.some(n => +n.dataset.depth > depth)) return;
+        clearTimeout(FLYT);
+        FLYT = setTimeout(() => {
+          closeDeeper(depth);
+          m.querySelectorAll('.mi.hassub.open').forEach(x => x.classList.remove('open'));
+        }, 260);
+      });
+      b.onclick = e => { e.stopPropagation(); closeMenu(); g.fn && g.fn(); };
+    }
+    m.appendChild(b);
+  }
+  document.body.appendChild(m);
+  MENUS.push(m);
+  return m;
+}
+function fitPanel(m, x, y) {
+  m.style.left = '0px'; m.style.top = '0px'; m.style.visibility = 'hidden';
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + 'px';
+  m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + 'px';
+  m.style.visibility = '';
+}
+function placeFly(fly, anchor, parent) {
+  fly.style.left = '0px'; fly.style.top = '0px'; fly.style.visibility = 'hidden';
+  const a = anchor.getBoundingClientRect(), p = parent.getBoundingClientRect();
+  const r = fly.getBoundingClientRect();
+  let x = p.right + 2;
+  if (x + r.width > innerWidth - 6) x = p.left - r.width - 2;      // flip to the left edge
+  let y = a.top - 5;
+  if (y + r.height > innerHeight - 6) y = innerHeight - r.height - 6;
+  fly.style.left = Math.max(6, x) + 'px';
+  fly.style.top = Math.max(6, y) + 'px';
+  fly.style.visibility = '';
+}
+function menu(x, y, groups) {
+  closeMenu(); hidePop();
+  fitPanel(menuPanel(groups, 0), x, y);
+  const off = e => {
+    if (!MENUS.length) return;
+    if (MENUS.some(n => n.contains(e.target))) return;
+    closeMenu(); document.removeEventListener('mousedown', off, true);
+  };
+  setTimeout(() => document.addEventListener('mousedown', off, true), 0);
+}
+const folderMenuTree = (onPick, exclude, currentId) => {
+  const out = [];
+  const walk = (id, name, depth) => {
+    if (exclude && (id === exclude || isDescendant(id, exclude))) return;
+    out.push({
+      label: '\u00a0'.repeat(depth * 2) + name,
+      icon: depth === 0 ? ICO.home : ICO.folder,
+      disabled: id === currentId,
+      hint: id === currentId ? 'here' : String(itemsIn(id).length),
+      fn: () => onPick(id)
+    });
+    for (const k of childFolders(id)) walk(k.id, k.name, depth + 1);
+  };
+  walk('', 'Favorites', 0);
+  return out;
+};
+function itemMenu(e, f) {
+  e.preventDefault(); e.stopPropagation();
+  if (!UI.sel.has(f)) { UI.sel.clear(); UI.sel.add(f); UI.lastSel = f; render(); }
+  const sel = [...UI.sel], n = sel.length;
+  const many = n > 1 ? ' (' + n + ')' : '';
+  const sys = systemOf(f);
+  menu(e.clientX, e.clientY, [
+    { title: n > 1 ? n + ' items selected' : f.label.slice(0, 34) },
+    { label: 'Edit…', icon: ICO.pencil, hint: 'F2', disabled: n !== 1, fn: () => editItem(f) },
+    '-',
+    { label: 'Move to top' + many, icon: ICO.toTop, hint: '⌥⇧↑', fn: () => nudgeSelection('top') },
+    { label: 'Move up', icon: ICO.up, hint: '⌥↑', fn: () => nudgeSelection('up') },
+    { label: 'Move down', icon: ICO.down, hint: '⌥↓', fn: () => nudgeSelection('down') },
+    { label: 'Move to bottom' + many, icon: ICO.toBottom, hint: '⌥⇧↓', fn: () => nudgeSelection('bottom') },
+    '-',
+    { label: 'Move to folder', icon: ICO.folderIn, sub: () => folderMenuTree(id => act('move items', () => moveItems(sel, id, null)), null, UI.cwd) },
+    { label: 'Move up one level', icon: ICO.levelUp, disabled: !UI.cwd, fn: () => act('move items', () => moveItems(sel, folderById(UI.cwd) ? folderById(UI.cwd).parent : '', null)) },
+    { label: 'New folder from selection…', icon: ICO.plus, fn: () => promptFolderFromSelection(sel) },
+    '-',
+    { label: 'Sort selection', icon: ICO.sort, disabled: n < 2, sub: [
+      { label: 'Name  A → Z', icon: ICO.sort, fn: () => sortItems('sel', 'label', 'asc') },
+      { label: 'Name  Z → A', icon: ICO.sort, fn: () => sortItems('sel', 'label', 'desc') },
+      { label: 'System, then name', icon: ICO.sort, fn: () => sortItems('sel', 'system', 'asc') },
+      { label: 'Type, then name', icon: ICO.sort, fn: () => sortItems('sel', 'type', 'asc') },
+      { label: 'ROM path', icon: ICO.sort, fn: () => sortItems('sel', 'path', 'asc') },
+      { label: 'Reverse', icon: ICO.sort, fn: () => sortItems('sel', 'reverse', 'asc') },
+      '-',
+      { label: (UI.sortCase ? '\u2713 ' : '\u00a0\u00a0\u00a0') + 'Case sensitive', icon: ICO.check,
+        fn: () => { UI.sortCase = !UI.sortCase; toast('Sorting is now ' + (UI.sortCase ? 'case sensitive' : 'NOCASE')); if (UI.tab === 'pTools') renderTools(); } }
+    ] },
+    '-',
+    { label: 'Select all ' + sys + ' here', icon: ICO.check, fn: () => { visibleItems().filter(x => systemOf(x) === sys).forEach(x => UI.sel.add(x)); render(); } },
+    { label: 'Copy ROM path', icon: ICO.copy, disabled: n !== 1 || !f.rompath, fn: () => copyText(f.rompath) },
+    '-',
+    { label: 'Remove' + many, icon: ICO.trash, hint: 'Del', danger: true, fn: () => removeSelected() }
+  ]);
+}
+function folderMenu(e, f) {
+  e.preventDefault(); e.stopPropagation();
+  const sibs = childFolders(f.parent), i = sibs.indexOf(f);
+  menu(e.clientX, e.clientY, [
+    { title: f.name.slice(0, 34) },
+    { label: 'Open', icon: ICO.folderIn, fn: () => { UI.cwd = f.id; UI.sel.clear(); UI.open.add(f.id); render(); } },
+    { label: 'Rename…', icon: ICO.pencil, fn: () => promptRename(f) },
+    { label: 'New subfolder…', icon: ICO.plus, disabled: depthOf(f.id) >= 3, fn: () => promptNewFolder(f.id) },
+    '-',
+    { label: 'Move to top', icon: ICO.toTop, disabled: i === 0, fn: () => act('reorder folder', () => nudgeFolder(f.id, 'top')) },
+    { label: 'Move up', icon: ICO.up, disabled: i === 0, fn: () => act('reorder folder', () => nudgeFolder(f.id, 'up')) },
+    { label: 'Move down', icon: ICO.down, disabled: i === sibs.length - 1, fn: () => act('reorder folder', () => nudgeFolder(f.id, 'down')) },
+    { label: 'Move to bottom', icon: ICO.toBottom, disabled: i === sibs.length - 1, fn: () => act('reorder folder', () => nudgeFolder(f.id, 'bottom')) },
+    '-',
+    { label: 'Move into folder', icon: ICO.folderIn, sub: () => folderMenuTree(id => act('move folder', () => moveFolder(f.id, id)), f.id, f.parent) },
+    { label: 'Sort contents by name', icon: ICO.sort, fn: () => act('sort folder', () => { itemsIn(f.id).sort((a, b) => nameCmp(a.label, b.label)).forEach((x, k) => x.order = k); }) },
+    { label: 'Select everything inside', icon: ICO.check, fn: () => { UI.cwd = f.id; UI.sel = new Set(itemsIn(f.id)); render(); } },
+    '-',
+    {
+      label: 'Delete folder', icon: ICO.trash, danger: true, fn: () => {
+        const n = itemsIn(f.id).length, s = childFolders(f.id).length;
+        if (!n && !s) return act('delete folder', () => deleteFolder(f.id));
+        confirmBox('Delete "' + f.name + '"?',
+          'Its ' + n + ' item(s) and ' + s + ' subfolder(s) move up to ' + (f.parent ? pathOf(f.parent) : 'Favorites') + '. No favorite is lost.',
+          'Delete folder', () => act('delete folder', () => deleteFolder(f.id)), true);
+      }
+    }
+  ]);
+}
+function backgroundMenu(e) {
+  if (e.target.closest('.it')) return;
+  e.preventDefault();
+  const items = visibleItems();
+  menu(e.clientX, e.clientY, [
+    { title: UI.cwd ? pathOf(UI.cwd) : 'Favorites' },
+    { label: 'New folder…', icon: ICO.plus, fn: () => promptNewFolder(UI.cwd) },
+    { label: 'Select all here', icon: ICO.check, hint: '⌘A', disabled: !items.length, fn: () => { items.forEach(x => UI.sel.add(x)); render(); } },
+    '-',
+    { label: 'Sort items by name', icon: ICO.sort, disabled: !items.length, fn: () => sortItems('folder', 'label', 'asc') },
+    { label: 'Sort items by system', icon: ICO.sort, disabled: !items.length, fn: () => sortItems('folder', 'system', 'asc') },
+    { label: 'Reverse order', icon: ICO.sort, disabled: !items.length, fn: () => sortItems('folder', 'reverse', 'asc') },
+    '-',
+    { label: 'Split into system folders…', icon: ICO.folderIn, fn: () => splitBySystem() }
+  ]);
+}
+function promptFolderFromSelection(sel) {
+  modal('New folder from ' + sel.length + ' item' + (sel.length > 1 ? 's' : ''), api => {
+    const i = field(api.body, 'Name', '', 'Created inside ' + (UI.cwd ? pathOf(UI.cwd) : 'Favorites') + ', then the selection moves into it.', 127);
+    prefBox(api.body, 'enterNew', 'Open the new folder',
+      'Leave this off to stay where you are. The selection moves into the new folder either way. ' +
+      'Your choice is remembered until you reload the page.');
+    const go = c => {
+      if (act('new folder from selection', () => {
+        const id = createFolderPath(i.value, UI.cwd);
+        moveItems(sel, id, null);
+        if (PREFS.enterNew) UI.cwd = id;
+      })) c();
+    };
+    i.onkeydown = ev => { if (ev.key === 'Enter') go(api.close); };
+    api.btn('Cancel', c => c(), 'ghost');
+    api.btn('Create and move', go, 'pri');
+  });
+}
+function copyText(t) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('Path copied'), () => toast('Could not copy', 'err'));
+  else toast('Clipboard is not available here', 'err');
+}
+
+</script>
+</body>
+</html>
