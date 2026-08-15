@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Favorites Editor for OnionOS - v1.0
+  Favorites Editor for OnionOS - v1.1
   A single-file, offline editor for favourite.json and favourite-folders.json.
 
   Copyright (C) 2026 robcodedev, https://github.com/robcodedev
@@ -24,7 +24,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex, nosnippet">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<meta name="version" content="1.0">
+<meta name="version" content="1.1">
 <meta name="description" content="Offline editor for OnionOS favourite.json and favourite-folders.json.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzE1MWEyMyIvPjxyZWN0IHg9IjEuMjUiIHk9IjEuMjUiIHdpZHRoPSIyOS41IiBoZWlnaHQ9IjI5LjUiIHJ4PSI2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyYTMzNDEiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTE2IDYuNmwyLjk0IDUuOTYgNi41OC45Ni00Ljc2IDQuNjQgMS4xMiA2LjU1TDE2IDIxLjYybC01Ljg4IDMuMDkgMS4xMi02LjU1LTQuNzYtNC42NCA2LjU4LS45NnoiIGZpbGw9IiNmMGE5M2IiLz48L3N2Zz4=">
@@ -75,6 +75,9 @@ button{background:none;border:0;cursor:pointer}
 .btn.sm{height:26px;padding:0 9px;font-size:12px}
 .btn.ico{width:30px;padding:0;justify-content:center}
 .btn.sm.ico{width:26px}
+.btn.fixw{min-width:116px;justify-content:center}
+.k.selcount{margin-right:4px;flex:0 0 auto;white-space:nowrap}
+.k.selcount i{display:inline-block;min-width:40px;text-align:right;font-style:normal}
 .btn.sm.ico svg{display:block}
 .vsep{width:1px;height:17px;background:var(--line);margin:0 3px;flex:0 0 auto}
 .btn.wide{width:100%;justify-content:flex-start;height:auto;min-height:32px;padding:7px 11px;
@@ -201,7 +204,11 @@ header{display:flex;align-items:center;gap:14px;padding:9px 14px;background:rgba
 .it.sel{background:var(--selbg);border-color:var(--selline)}
 .it.cut{opacity:.4}
 .it.dropinto{background:#1d3b2f;border-color:var(--ok)}
+.card.dropinto{background:#1d3b2f;border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
 .it.dragging{opacity:.35}
+.it.cursor{box-shadow:inset 0 0 0 1px var(--dir)}
+.tag.where{cursor:pointer;background:#241f3a;color:#b9adff;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag.where:hover{background:#2f2850;color:#d6ccff}
 .it .hnd{width:14px;color:#3f4757;cursor:grab;display:grid;place-items:center;flex:0 0 auto}
 .it:hover .hnd{color:var(--faint)}
 .it .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -371,6 +378,43 @@ label.f .k{display:flex;justify-content:space-between;align-items:baseline}
   #burger{display:inline-flex!important}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---------- cover art grid ----------
+   Tiles use .card, NOT .it. They used to share .it with the list rows, and .it sets a fixed
+   34px flex row — every grid rule then had to out-specify it, which is how this view kept
+   breaking. Sharing nothing means nothing can conflict. JS finds rows and tiles alike
+   through [data-kind]. */
+#list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));
+  gap:12px;align-content:start;padding:14px 14px 34px}
+#list.grid .sect,#list.grid .note,#list.grid .dropzone{grid-column:1/-1}
+.card{display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:9px 8px;border-radius:10px;position:relative;
+  background:var(--panel);border:1px solid var(--line2);
+  user-select:none;cursor:default}
+.card:hover{background:var(--panel2);border-color:#39445a}
+.card.sel{background:var(--selbg);border-color:var(--selline)}
+.card.cursor{box-shadow:inset 0 0 0 1px var(--dir)}
+.card.cut{opacity:.4}
+.card.dragging{opacity:.35}
+/* One 80x80 frame per cover. The picture is shown whole, never cropped, never enlarged. */
+.card .art{flex:0 0 80px;width:80px;height:80px;margin-bottom:8px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:7px;background:var(--bg2);overflow:hidden}
+.card .art img{max-width:80px;max-height:80px;width:auto;height:auto;display:block}
+.card .fic{color:var(--dir);display:block;transform:scale(2)}
+.card .tl{width:100%;height:2.6em;margin:0;font-size:12px;line-height:1.3;color:var(--tx);
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  word-break:break-word}
+.card.stale .tl{color:var(--bad)}
+.card .sub{width:100%;display:flex;gap:5px;align-items:center;justify-content:center;
+  margin:5px 0 0;min-width:0;font:600 9.5px var(--mono);letter-spacing:.06em;
+  color:var(--faint);white-space:nowrap;overflow:hidden}
+.card .sub .wh{color:#9b8dff;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* folders read as a wider card, so they never look like just another cover */
+.card.fold{grid-column:span 2}
+.card.fold .art{background:linear-gradient(160deg,#252e3e,#171c26);border:1px solid var(--line2)}
+.card.fold .tl{color:#cfc6ff;font-weight:600}
+@media (max-width:560px){.card.fold{grid-column:span 1}}
 </style>
 </head>
 <body>
@@ -420,7 +464,7 @@ label.f .k{display:flex;justify-content:space-between;align-items:baseline}
         </svg>
       </div>
       <div class="mtx">
-        <h1>Favorites&nbsp;Editor<span class="ver">v1.0</span></h1>
+        <h1>Favorites&nbsp;Editor<span class="ver">v1.1</span></h1>
         <p>For OnionOS<span class="sep">·</span>offline<span class="sep">·</span>no data uploaded</p>
       </div>
     </div>
@@ -517,6 +561,9 @@ const ICO = {
   folder: S('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
   folderIn: S('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m10 13 3-3-3-3"/>'),
   home: S('<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  globe: S('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/>'),
+  grid: S('<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>'),
+  rows: S('<path d="M4 6h16M4 12h16M4 18h16"/>'),
   upDir: S('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m9.4 14 2.6-2.6 2.6 2.6"/>'),
   levelUp: S('<path d="M4 18h8a4 4 0 0 0 4-4V6"/><path d="m12 10 4-4 4 4"/>'),
   plus: S('<path d="M12 5v14M5 12h14"/>'),
@@ -819,7 +866,7 @@ function outputSizes() {
 }
 const MAXOUT = 8 * 1024 * 1024;
 const SKIP = {};   // "don't ask again" flags, for this session only
-const PREFS = { enterNew: true };   // sticky dialog choices, also for this session only
+const PREFS = { enterNew: true, searchAll: true, view: 'list' };   // sticky choices, for this session only
 
 function newId(taken) {
   for (; ;) {
@@ -901,6 +948,7 @@ function buildModel(favRows, sideRows, sidecarExists) {
   if (favs.some(f => f._hadLegacy)) notes.push('Legacy folder/fpath fields found in favourite.json — they will be dropped on save, as the spec requires.');
 
   let generation = 0, schemaSeen = false, headerIssue = '', headerCount = 0, sawRecord = false;
+  const dupAssign = [];
   const folders = [], assigns = new Map(), takenIds = new Set();
   for (const r of sideRows) {
     if (r.kind === 'folder') {
@@ -911,7 +959,10 @@ function buildModel(favRows, sideRows, sidecarExists) {
     } else if (r.kind === 'item') {
       const key = String(r.key == null ? '' : r.key);
       if (!key) continue;
-      assigns.set(Number(r.type) + '\u0000' + key, { folder: String(r.folder == null ? '' : r.folder), order: Number(r.order) || 0 });
+      const ak = Number(r.type) + '\u0000' + key;
+      const prev = assigns.get(ak);
+      if (prev) dupAssign.push({ key, from: prev.folder, to: String(r.folder == null ? '' : r.folder) });
+      assigns.set(ak, { folder: String(r.folder == null ? '' : r.folder), order: Number(r.order) || 0 });
     } else if (r.schema !== undefined) {
       headerCount++;
       if (headerCount > 1) { headerIssue = headerIssue || 'the file carries more than one header'; continue; }
@@ -934,7 +985,7 @@ function buildModel(favRows, sideRows, sidecarExists) {
       : 'the file is empty, so it has no schema header');
 
 
-  M = { favs, folders, generation, staleCount: 0, headerIssue };
+  M = { favs, folders, generation, staleCount: 0, headerIssue, dupAssign };
   MODELV++;
 
   // apply assignments
@@ -1016,6 +1067,10 @@ function validate(auto) {
     if (ci.length > 1 && sibs.length === 1 && ci[0] === f) W('Sibling folders differ only by case: "' + f.name + '"');
   }
   for (const f of M.favs) if (f.folder && !ids.has(f.folder)) E('Item "' + f.label + '" is assigned to a missing folder');
+  if (M.dupAssign && M.dupAssign.length)
+    W('favourite-folders.json assigned the same game to more than one folder. Only the last row for each ' +
+      'counts, which is what has been loaded. Saving rewrites the file with one assignment per game.',
+      M.dupAssign.length);
   if (M.staleCount) W('Sidecar has ' + M.staleCount + ' assignment(s) with no matching favorite (they do nothing)');
   if (M.favs.length > 10000) E('Too many sidecar assignments');
 
@@ -1070,7 +1125,7 @@ function serializeSide(gen) {
 }
 
 /* ============================ 5. history ============================ */
-function snap() { return clone({ favs: M.favs, folders: M.folders, generation: M.generation, staleCount: M.staleCount, headerIssue: M.headerIssue }); }
+function snap() { return clone({ favs: M.favs, folders: M.folders, generation: M.generation, staleCount: M.staleCount, headerIssue: M.headerIssue, dupAssign: M.dupAssign }); }
 function act(name, fn) {
   const before = snap();
   let changed = true;
@@ -1084,7 +1139,7 @@ function act(name, fn) {
 }
 function restore(s) {
   M.favs = s.favs; M.folders = s.folders; M.generation = s.generation; M.staleCount = s.staleCount;
-  M.headerIssue = s.headerIssue; MODELV++;
+  M.headerIssue = s.headerIssue; M.dupAssign = s.dupAssign; MODELV++;
 }
 function undo() {
   if (!HIST.u.length) return;
@@ -1373,7 +1428,7 @@ async function ingest(root) {
   const progress = m => { cap.textContent = m; };
   try {
     $('#dz').classList.remove('hot');
-    dropImages();
+    dropImages(); ARTIDX.clear();
     const src = await scanRoot(root, progress);
     await loadLibrary(src, progress);
     progress('Parsing favorites…');
@@ -1406,7 +1461,7 @@ async function ingest(root) {
     $('#drop').classList.add('hide');
     $('#app').classList.remove('hide');
     render();
-    if (src.noSidecar || src.recovered || src.dupes.length || src.truncated.length || M.headerIssue || M.favs.length > 1000 || src.parseIssues.length || src.missing.length || src.wal.length || notes.length) openLoadReport();
+    if (src.noSidecar || src.recovered || src.dupes.length || src.truncated.length || M.headerIssue || M.dupAssign.length || M.favs.length > 1000 || src.parseIssues.length || src.missing.length || src.wal.length || notes.length) openLoadReport();
     else toast('Loaded ' + M.favs.length + ' favorites from ' + src.dbs.length + ' systems');
   } catch (e) {
     console.error(e);
@@ -1585,17 +1640,38 @@ function renderTool() {
   const mag = el('span', 'sicon'); mag.innerHTML = ICO.search; mag.setAttribute('aria-hidden', 'true');
   s.appendChild(mag);
   const i = el('input', 'field'); i.placeholder = 'Filter favorites…'; i.value = UI.q; i.id = 'qbox';
-  i.oninput = () => { UI.q = i.value; renderList(); renderStatus(); };
+  i.oninput = () => { UI.q = i.value; UI.cursor = null; renderList(); renderStatus(); };
   s.appendChild(clearable(i)); t.appendChild(s);
+
+  const sc = el('button', 'btn sm fixw');
+  sc.innerHTML = (PREFS.searchAll ? ICO.globe : ICO.folder) +
+    '<span>' + (PREFS.searchAll ? 'All folders' : 'This folder') + '</span>';
+  sc.title = PREFS.searchAll
+    ? 'Searching every folder. Click to search only the one you are in.'
+    : 'Searching this folder only. Click to search everywhere.';
+  sc.onclick = () => { PREFS.searchAll = !PREFS.searchAll; UI.cursor = null; render(); };
+  t.appendChild(sc);
+
   const nf = el('button', 'btn sm', 'New folder'); nf.onclick = () => promptNewFolder(UI.cwd); t.appendChild(nf);
   const sa = el('button', 'btn sm', 'Select all'); sa.onclick = () => { visibleItems().forEach(f => UI.sel.add(f)); render(); }; t.appendChild(sa);
+  const ds = el('button', 'btn sm', 'Deselect all');
+  ds.disabled = !UI.sel.size;
+  ds.onclick = () => { UI.sel.clear(); UI.cursor = null; render(); };
+  t.appendChild(ds);
   t.appendChild(el('div', 'spacer'));
-  if (UI.sel.size) {
-    const n = el('span', 'k'); n.textContent = UI.sel.size + ' selected'; n.style.marginRight = '4px'; t.appendChild(n);
-    const mv = el('button', 'btn sm', 'Move to…'); mv.onclick = () => promptMove([...UI.sel]); t.appendChild(mv);
-    const rm = el('button', 'btn sm danger', 'Remove'); rm.onclick = () => removeSelected(); t.appendChild(rm);
-    const cl = el('button', 'btn sm ghost', 'Clear'); cl.onclick = () => { UI.sel.clear(); render(); }; t.appendChild(cl);
-  }
+  // Always rendered, disabled when there is nothing to act on, so the row never reflows.
+  const n = el('span', 'k selcount'); n.innerHTML = '<i>' + UI.sel.size + '</i> selected'; t.appendChild(n);
+  const mv = el('button', 'btn sm', 'Move to…');
+  mv.disabled = !UI.sel.size; mv.onclick = () => promptMove([...UI.sel]); t.appendChild(mv);
+  const rm = el('button', 'btn sm danger', 'Remove');
+  rm.disabled = !UI.sel.size; rm.onclick = () => removeSelected(); t.appendChild(rm);
+  t.appendChild(el('div', 'vsep'));
+  const vw = el('button', 'btn sm ico');
+  vw.innerHTML = PREFS.view === 'grid' ? ICO.rows : ICO.grid;
+  vw.title = PREFS.view === 'grid' ? 'Switch to the list' : 'Switch to cover art';
+  vw.setAttribute('aria-label', vw.title);
+  vw.onclick = () => { PREFS.view = PREFS.view === 'grid' ? 'list' : 'grid'; render(); };
+  t.appendChild(vw);
 }
 function goUp() {
   if (!UI.cwd) return false;
@@ -1604,9 +1680,13 @@ function goUp() {
   UI.sel.clear(); render();
   return true;
 }
+// A filter is active when there is something to filter BY. Only then does the scope matter.
+const filtering = () => !!(UI.q.trim() || UI.sysFilter);
+const searchingAll = () => filtering() && PREFS.searchAll;
 function visibleItems() {
   const q = UI.q.trim().toLowerCase();
-  return itemsIn(UI.cwd).filter(f => {
+  const pool = searchingAll() ? displayOrder() : itemsIn(UI.cwd);
+  return pool.filter(f => {
     if (UI.sysFilter && systemOf(f) !== UI.sysFilter) return false;
     if (!q) return true;
     return f.label.toLowerCase().includes(q) || (f.rompath || '').toLowerCase().includes(q);
@@ -1615,17 +1695,21 @@ function visibleItems() {
 function renderList() {
   const L = $('#list'); L.innerHTML = ''; closeMenu(); hidePop();
   L.oncontextmenu = backgroundMenu;
-  const folders = childFolders(UI.cwd);
+  L.classList.toggle('grid', PREFS.view === 'grid');
+  if (PREFS.view === 'grid') return renderGrid(L);
+  const folders = searchingAll() ? [] : childFolders(UI.cwd);
   const items = visibleItems();
   if (folders.length) {
     L.appendChild(sect('Folders', folders.length + (M.folders.length > 256 ? ' — over the 256 limit' : '')));
     folders.forEach((f, idx) => L.appendChild(folderRow(f, idx)));
   }
-  L.appendChild(sect('Items', items.length + (UI.q || UI.sysFilter ? ' of ' + itemsIn(UI.cwd).length : '') +
-    (folders.length ? ' — MainUI always shows folders first' : '')));
+  L.appendChild(sect('Items', items.length +
+    (filtering() ? ' of ' + (searchingAll() ? M.favs.length + ' everywhere' : itemsIn(UI.cwd).length + ' here') : '') +
+    (searchingAll() ? ' — dropping next to a result moves it into that folder'
+      : folders.length ? ' — MainUI always shows folders first' : '')));
   if (!items.length) {
     const e = el('div', 'note');
-    e.textContent = itemsIn(UI.cwd).length ? 'Nothing matches that filter.'
+    e.textContent = filtering() ? (searchingAll() ? 'Nothing anywhere matches that filter.' : 'Nothing in this folder matches. Try "All folders".')
       : 'This folder is empty. Drag favorites in, or add games from the Library tab.';
     e.style.margin = '4px 0'; L.appendChild(e);
   }
@@ -1639,13 +1723,91 @@ function renderList() {
   const pad = el('div', 'dropzone'); pad.style.height = '46px';
   intoTarget(pad, UI.cwd); L.appendChild(pad);
 }
+// Cover-art view. Same selection, menus, drag and hover behaviour as the rows —
+// only the presentation differs, so nothing else in the app needs to know which view is on.
+function renderGrid(L) {
+  const folders = searchingAll() ? [] : childFolders(UI.cwd);
+  const items = visibleItems();
+  if (folders.length) {
+    L.appendChild(sect('Folders', folders.length));
+    folders.forEach((f, idx) => L.appendChild(folderTile(f, idx)));
+  }
+  L.appendChild(sect('Items', items.length +
+    (filtering() ? ' of ' + (searchingAll() ? M.favs.length + ' everywhere' : itemsIn(UI.cwd).length + ' here') : '')));
+  if (!items.length) {
+    const e = el('div', 'note');
+    e.textContent = filtering() ? 'Nothing matches that filter.' : 'This folder is empty.';
+    L.appendChild(e);
+  }
+  const cap = 600;
+  items.slice(0, cap).forEach((f, idx) => L.appendChild(itemTile(f, idx)));
+  if (items.length > cap) {
+    const n = el('div', 'note');
+    n.textContent = 'Showing the first ' + cap + ' of ' + items.length + '. Cover art is heavier than the list — filter, or switch back to the list, to see the rest.';
+    L.appendChild(n);
+  }
+  const pad = el('div', 'dropzone'); pad.style.minHeight = '46px';
+  intoTarget(pad, UI.cwd); L.appendChild(pad);
+}
+function tileArt(box, path) {
+  const cached = imgPeek(path);
+  const paint = r => { box.innerHTML = r && r.url ? '<img src="' + r.url + '" alt="" loading="lazy">' : '<span class="noimg">no art</span>'; };
+  if (cached) return paint(cached);
+  box.innerHTML = '';
+  imgUrl(path).then(r => { if (box.isConnected) paint(r); });
+}
+function itemTile(f, idx) {
+  const r = el('div', 'card'); r.draggable = true; r.dataset.kind = 'item'; r.dataset.idx = idx; r._fav = f;
+  if (UI.sel.has(f)) r.classList.add('sel');
+  if (CLIP && CLIP.mode === 'cut' && CLIP.favs.includes(f)) r.classList.add('cut');
+  if (UI.cursor === f) r.classList.add('cursor');
+  const known = !f.rompath || !LIB.length || LIBBY.has(normPath(f.rompath));
+  if (!known) r.classList.add('stale');
+  const art = el('div', 'art'); tileArt(art, f.imgpath);
+  const tl = el('div', 'tl', f.label);
+  const sub = el('div', 'sub');
+  sub.append(el('span', 'dot ' + (LIB.length ? (known ? 'ok' : 'no') : 'na')), el('span', '', systemOf(f)));
+  if (searchingAll() && f.folder !== UI.cwd) sub.append(el('span', 'wh', f.folder ? pathOf(f.folder) : '/'));
+  r.append(art, tl, sub);
+  r.onclick = ev => {
+    if (ev.shiftKey && UI.lastSel) {
+      const list = visibleItems(), a = list.indexOf(UI.lastSel), b = list.indexOf(f);
+      if (a >= 0 && b >= 0) list.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => UI.sel.add(x));
+    } else if (ev.ctrlKey || ev.metaKey) { UI.sel.has(f) ? UI.sel.delete(f) : UI.sel.add(f); UI.lastSel = f; }
+    else { const only = UI.sel.size === 1 && UI.sel.has(f); UI.sel.clear(); if (!only) UI.sel.add(f); UI.lastSel = f; }
+    UI.cursor = f; render();
+  };
+  r.ondblclick = () => editItem(f);
+  r.oncontextmenu = e => itemMenu(e, f);
+  dragSource(r, { kind: 'item', fav: f });
+  itemDnd(r, idx);
+  hoverPreview(r, () => ({ path: f.imgpath, label: f.label, system: systemOf(f), detail: f.rompath || f.launch }));
+  return r;
+}
+function folderTile(f, idx) {
+  const r = el('div', 'card fold'); r.draggable = true; r.dataset.kind = 'folder'; r.dataset.id = f.id; r.dataset.idx = idx; r._folder = f;
+  if (UI.cursor === f) r.classList.add('cursor');
+  const art = el('div', 'art');
+  art.innerHTML = '<span class="fic">' + SVG.folder + '</span>';
+  const tl = el('div', 'tl', f.name);
+  const sub = el('div', 'sub');
+  const n = itemsIn(f.id).length, sfs = childFolders(f.id).length;
+  sub.append(el('span', '', n + ' item' + (n === 1 ? '' : 's') + (sfs ? ' · ' + sfs + ' sub' : '')));
+  r.append(art, tl, sub);
+  r.onclick = ev => { if (ev.target.closest('button')) return; UI.cwd = f.id; UI.sel.clear(); UI.cursor = null; UI.open.add(f.id); render(); };
+  r.oncontextmenu = e => folderMenu(e, f);
+  dragSource(r, { kind: 'folder', id: f.id });
+  folderDnd(r, f);
+  return r;
+}
 function sect(a, b) {
   const s = el('div', 'sect');
   s.append(el('span', 'k', a), el('div', 'line'), el('span', 'k', String(b)));
   return s;
 }
 function folderRow(f, idx) {
-  const r = el('div', 'it fold'); r.draggable = true; r.dataset.kind = 'folder'; r.dataset.id = f.id; r.dataset.idx = idx;
+  const r = el('div', 'it fold'); r.draggable = true; r.dataset.kind = 'folder'; r.dataset.id = f.id; r.dataset.idx = idx; r._folder = f;
+  if (UI.cursor === f) r.classList.add('cursor');
   const h = el('span', 'hnd'); h.innerHTML = SVG.grip;
   const ic = el('span'); ic.innerHTML = SVG.folder; ic.style.color = 'var(--dir)';
   const lb = el('span', 'lbl', f.name);
@@ -1669,12 +1831,19 @@ function itemRow(f, idx) {
   const r = el('div', 'it'); r.draggable = true; r.dataset.kind = 'item'; r.dataset.idx = idx; r._fav = f;
   if (UI.sel.has(f)) r.classList.add('sel');
   if (CLIP && CLIP.mode === 'cut' && CLIP.favs.includes(f)) r.classList.add('cut');
+  if (UI.cursor === f) r.classList.add('cursor');
   const known = !f.rompath || !LIB.length || LIBBY.has(normPath(f.rompath));
   const h = el('span', 'hnd'); h.innerHTML = SVG.grip;
   const dot = el('span', 'dot ' + (LIB.length ? (known ? 'ok' : 'no') : 'na'));
   const lb = el('span', 'lbl', f.label);
   if (!known) r.classList.add('stale');
   const tag = el('span', 'tag', systemOf(f));
+  if (searchingAll() && f.folder !== UI.cwd) {
+    const where = el('button', 'tag where', f.folder ? pathOf(f.folder) : '/');
+    where.title = 'Go to ' + (f.folder ? pathOf(f.folder) : 'Favorites');
+    where.onclick = ev => { ev.stopPropagation(); UI.q = ''; UI.sysFilter = ''; UI.cwd = f.folder; UI.sel = new Set([f]); UI.cursor = f; render(); };
+    r.append(where);
+  }
   const ty = f.type === 5 ? null : el('span', 'tag', TYPES[f.type] || ('t' + f.type));
   const p = el('span', 'pth', relPath(f));
   const acts = el('div', 'acts');
@@ -1698,6 +1867,7 @@ function itemRow(f, idx) {
       const only = UI.sel.size === 1 && UI.sel.has(f);
       UI.sel.clear(); if (!only) UI.sel.add(f); UI.lastSel = f;
     }
+    UI.cursor = f;
     render();
   };
   r.ondblclick = () => editItem(f);
@@ -1816,9 +1986,13 @@ function renderLibraryRows(host) {
       DRAG = { kind: 'lib', entries: [...UI.libSel] };
       ev.dataTransfer.effectAllowed = 'copy';
       ev.dataTransfer.setData('text/plain', 'lib');
-      r.classList.add('dragging');
+      document.querySelectorAll('#libRows .lrow').forEach((n, k) => n.classList.toggle('dragging', UI.libSel.has(UI.libView[k])));
     });
-    r.addEventListener('dragend', () => { DRAG = null; r.classList.remove('dragging'); clearMarks(); });
+    r.addEventListener('dragend', () => {
+      DRAG = null;
+      document.querySelectorAll('#libRows .lrow.dragging').forEach(n => n.classList.remove('dragging'));
+      clearMarks();
+    });
     hoverPreview(r, () => ({ path: e.imgpath, label: e.disp, system: e.system, detail: e.path }));
     host.appendChild(r);
   }
@@ -1842,7 +2016,7 @@ function revealFav(entry) {
   if (!f) return toast('That game is not a favorite', 'err');
   UI.q = ''; UI.sysFilter = ''; UI.cwd = f.folder; UI.sel = new Set([f]); UI.lastSel = f;
   selectTab('pFolders'); render();
-  const row = [...document.querySelectorAll('#list .it[data-kind="item"]')].find(r => r._fav === f);
+  const row = [...document.querySelectorAll('#list [data-kind="item"]')].find(r => r._fav === f);
   if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center' });
 }
 function libMenu(ev, entry) {
@@ -1914,7 +2088,7 @@ function hoverPreview(node, info) {
       const r = await imgUrl(d.path);
       if (HOVROW !== node || popBusy() || !node.isConnected) return;   // the row may have been rebuilt
       showPop(node, d, r);
-    }, 420);
+    }, 620);
   });
   node.addEventListener('mouseleave', () => {
     if (HOVROW === node) { HOVROW = null; clearTimeout(HOVT); hidePop(); }
@@ -1943,6 +2117,16 @@ function showPop(node, d, r) {
 // when it lands: drop INTO a folder, or reorder BEFORE/AFTER a row at that row's level.
 let DRAG = null, DROP = null, MARKED = null, LINE = null, SPRING = 0, SPRUNG = null;
 
+// Dim everything that is moving, not only the row the pointer happens to be on.
+function paintDragging() {
+  let set = null;
+  if (DRAG && DRAG.kind === 'items') set = new Set(DRAG.favs);
+  else if (DRAG && DRAG.kind === 'folder') set = new Set([folderById(DRAG.id)]);
+  document.querySelectorAll('#list [data-kind]').forEach(r => {
+    const obj = r._fav || r._folder;
+    r.classList.toggle('dragging', !!(set && obj && set.has(obj)));
+  });
+}
 function dragSource(node, payload) {
   node.addEventListener('dragstart', e => {
     if (payload.kind === 'item') {
@@ -1951,12 +2135,12 @@ function dragSource(node, payload) {
     } else DRAG = { kind: 'folder', id: payload.id };
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', payload.kind);
-    node.classList.add('dragging');
+    paintDragging();
   });
-  node.addEventListener('dragend', () => { DRAG = null; node.classList.remove('dragging'); clearMarks(); });
+  node.addEventListener('dragend', () => { DRAG = null; paintDragging(); clearMarks(); });
 }
 function syncSel() {
-  document.querySelectorAll('.it[data-kind="item"]').forEach(r => r.classList.toggle('sel', UI.sel.has(r._fav)));
+  document.querySelectorAll('#list [data-kind="item"]').forEach(r => r.classList.toggle('sel', UI.sel.has(r._fav)));
 }
 function mark(node) {
   if (MARKED === node) return;
@@ -1970,6 +2154,15 @@ function showLine(rect, after, left) {
   LINE.style.left = x + 'px';
   LINE.style.width = Math.max(30, rect.right - x) + 'px';
   LINE.style.top = ((after ? rect.bottom : rect.top) - 1) + 'px';
+  LINE.style.height = '2px';
+  LINE.style.display = 'block';
+}
+function showVLine(rect, after) {
+  if (!LINE) { LINE = el('div', 'dropline'); document.body.appendChild(LINE); }
+  LINE.style.left = ((after ? rect.right : rect.left) - 1) + 'px';
+  LINE.style.top = rect.top + 'px';
+  LINE.style.width = '2px';
+  LINE.style.height = rect.height + 'px';
   LINE.style.display = 'block';
 }
 function clearMarks() {
@@ -1991,6 +2184,13 @@ function zoneOf(e, node, edges) {
 const ok = e => { e.preventDefault(); e.dataTransfer.dropEffect = DRAG && DRAG.kind === 'lib' ? 'copy' : 'move'; };
 // A folder may only sit beside a row whose parent is not itself or one of its descendants.
 const canSitBeside = f => !(f.parent && (f.parent === DRAG.id || isDescendant(f.parent, DRAG.id)));
+// Dropping something where it already lives changes nothing, so don't offer it as a target.
+function pointlessInto(folderId) {
+  if (!DRAG) return true;
+  if (DRAG.kind === 'folder') { const f = folderById(DRAG.id); return !!f && f.parent === folderId; }
+  if (DRAG.kind === 'items') return DRAG.favs.every(f => f.folder === folderId);
+  return false;                                   // library drags always add something
+}
 
 function onDrop(node) {
   node.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); performDrop(); });
@@ -2000,21 +2200,25 @@ function intoTarget(node, folderId) {
   node.addEventListener('dragover', e => {
     if (!DRAG) return;
     if (DRAG.kind === 'folder' && (DRAG.id === folderId || isDescendant(folderId, DRAG.id))) return;
+    if (pointlessInto(folderId)) return;
     ok(e); if (LINE) LINE.style.display = 'none';
     mark(node); DROP = { op: 'into', folder: folderId };
   });
-  node.addEventListener('dragleave', () => { if (MARKED === node) mark(null); });
+  node.addEventListener('dragleave', e => { if (MARKED === node && !node.contains(e.relatedTarget)) mark(null); });
   onDrop(node);
 }
 // A folder row in the main list: three zones for folders, whole-row "into" for items.
 function folderDnd(node, f) {
   node.addEventListener('dragover', e => {
     if (!DRAG) return;
-    if (DRAG.kind !== 'folder') { ok(e); if (LINE) LINE.style.display = 'none'; mark(node); DROP = { op: 'into', folder: f.id }; return; }
+    if (DRAG.kind !== 'folder') {
+      if (pointlessInto(f.id)) return;
+      ok(e); if (LINE) LINE.style.display = 'none'; mark(node); DROP = { op: 'into', folder: f.id }; return;
+    }
     if (DRAG.id === f.id) return;
     const { z, r } = zoneOf(e, node, true);
     if (z === 'into') {
-      if (isDescendant(f.id, DRAG.id)) return;
+      if (isDescendant(f.id, DRAG.id) || pointlessInto(f.id)) return;
       ok(e); if (LINE) LINE.style.display = 'none';
       mark(node); DROP = { op: 'into', folder: f.id };
     } else {
@@ -2024,7 +2228,7 @@ function folderDnd(node, f) {
       DROP = { op: 'order', target: f.id, after: z === 'after' };
     }
   });
-  node.addEventListener('dragleave', () => { if (MARKED === node) mark(null); });
+  node.addEventListener('dragleave', e => { if (MARKED === node && !node.contains(e.relatedTarget)) mark(null); });
   onDrop(node);
 }
 // An item row: items reorder around it; folders never mix in, MainUI always lists folders first.
@@ -2032,8 +2236,9 @@ function itemDnd(node, idx) {
   node.addEventListener('dragover', e => {
     if (!DRAG || DRAG.kind === 'folder') return;
     ok(e); mark(null);
-    const r = node.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
-    showLine(r, after, r.left + 6);
+    const r = node.getBoundingClientRect();
+    const after = PREFS.view === 'grid' ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2;
+    if (PREFS.view === 'grid') showVLine(r, after); else showLine(r, after, r.left + 6);
     DROP = { op: 'orderItems', at: idx + (after ? 1 : 0) };
   });
   onDrop(node);
@@ -2047,6 +2252,7 @@ function treeDnd(node, id, depth) {
     const { z, r } = zoneOf(e, node, !root && DRAG.kind === 'folder');
     if (z === 'into') {
       if (DRAG.kind === 'folder' && isDescendant(id, DRAG.id)) return;
+      if (pointlessInto(id)) return;
       ok(e); if (LINE) LINE.style.display = 'none';
       mark(node); DROP = { op: 'into', folder: id };
       if (SPRUNG !== id) {                                   // hover a closed folder to open it
@@ -2062,7 +2268,9 @@ function treeDnd(node, id, depth) {
       DROP = { op: 'order', target: id, after: z === 'after' };
     }
   });
-  node.addEventListener('dragleave', () => { if (MARKED === node) { mark(null); clearTimeout(SPRING); SPRUNG = null; } });
+  node.addEventListener('dragleave', e => {
+    if (MARKED === node && !node.contains(e.relatedTarget)) { mark(null); clearTimeout(SPRING); SPRUNG = null; }
+  });
   onDrop(node);
 }
 function performDrop() {
@@ -2072,27 +2280,44 @@ function performDrop() {
   if (d.kind === 'items') {
     if (z.op === 'into') return act('move items', () => moveItems(d.favs, z.folder, null));
     if (z.op !== 'orderItems') return;
+    // The row you drop next to decides both the folder and the position. That is well defined
+    // even when the list is filtered, or showing results from several folders at once.
     const vis = visibleItems();
     let i = z.at, anchor = null;
     while (i < vis.length) { if (!d.favs.includes(vis[i])) { anchor = vis[i]; break; } i++; }
+    let dest;
+    if (anchor) dest = anchor.folder;
+    else {                                     // dropped past the last row: follow the row above
+      let j = Math.min(z.at, vis.length) - 1;
+      while (j >= 0 && d.favs.includes(vis[j])) j--;
+      dest = j >= 0 ? vis[j].folder : UI.cwd;
+    }
     return act('reorder', () => {
-      const list = itemsIn(UI.cwd).filter(f => !d.favs.includes(f));
+      const list = itemsIn(dest).filter(f => !d.favs.includes(f));
       const at = anchor ? list.indexOf(anchor) : list.length;
-      return moveItems(d.favs, UI.cwd, at < 0 ? list.length : at);
+      const moved = d.favs.some(f => f.folder !== dest);
+      const r = moveItems(d.favs, dest, at < 0 ? list.length : at);
+      if (moved) toast('Moved to ' + (dest ? pathOf(dest) : 'Favorites'));
+      return r;
     });
   }
   if (d.kind === 'lib') {
     if (z.op === 'into') return libAdd(d.entries, z.folder);
     if (z.op !== 'orderItems') return;
-    const anchor = visibleItems()[z.at] || null;           // resolve before anything is added
+    // Resolve the drop row before anything is added, and take its folder — the same rule
+    // ordinary drags use, so a drop while searching every folder lands where it looks like it will.
+    const vis = visibleItems();
+    const anchor = vis[z.at] || null;
+    const dest = anchor ? anchor.folder : (z.at > 0 && vis[z.at - 1] ? vis[z.at - 1].folder : UI.cwd);
     return act('add favorites', () => {
       const added = [];
-      for (const e of d.entries) { const f = addFromLibrary(e, UI.cwd); if (f) added.push(f); }
+      for (const e of d.entries) { const f = addFromLibrary(e, dest); if (f) added.push(f); }
       if (!added.length) { toast('Already in favorites'); return false; }
-      const list = itemsIn(UI.cwd).filter(f => !added.includes(f));
+      const list = itemsIn(dest).filter(f => !added.includes(f));
       const at = anchor ? list.indexOf(anchor) : list.length;
-      moveItems(added, UI.cwd, at < 0 ? list.length : at);
-      toast('Added ' + added.length + ' game' + (added.length > 1 ? 's' : '') + ' here');
+      moveItems(added, dest, at < 0 ? list.length : at);
+      toast('Added ' + added.length + ' game' + (added.length > 1 ? 's' : '') +
+        ' to ' + (dest ? pathOf(dest) : 'Favorites'));
     });
   }
   if (z.op === 'into') return act('move folder', () => moveFolder(d.id, z.folder));
@@ -2114,7 +2339,8 @@ function setupListDnd() {
   const L = $('#list');
   L.addEventListener('dragover', e => {                    // gaps and section headers, once no row has claimed it
     if (!DRAG || DRAG.kind === 'folder') return;
-    if (e.target.closest('.it,.dropzone')) return;
+    if (e.target.closest('[data-kind],.dropzone')) return;
+    if (pointlessInto(UI.cwd)) return;
     ok(e); if (LINE) LINE.style.display = 'none';
     mark(L); DROP = { op: 'into', folder: UI.cwd };
   });
@@ -2123,7 +2349,7 @@ function setupListDnd() {
   $('#pFolders').addEventListener('dragleave', e => {
     if (!$('#pFolders').contains(e.relatedTarget)) clearMarks();
   });
-  document.addEventListener('dragend', clearMarks);
+  document.addEventListener('dragend', () => { DRAG = null; paintDragging(); clearMarks(); });
 }
 
 /* ============================ 11. modal plumbing ============================ */
@@ -2402,10 +2628,16 @@ function renderTools() {
       if (!n) { toast('Every label is already unique'); return false; }
       toast('Renamed ' + n + ' duplicate label' + (n > 1 ? 's' : ''));
     })),
+    wide('Find missing box art' + (UI.sel.size ? ' (' + UI.sel.size + ' selected)' : ''), () => findArt()),
+    wide('Find near-duplicates', () => showNearDupes()),
     wide('Repair and validate…', () => openCheck()),
     wide('Remove every favorite', () => confirmBox('Remove every favorite?',
       'All ' + M.favs.length + ' entries go. Folders are kept, matching what MainUI does on "clear favorites".',
       'Remove all', () => act('clear favorites', () => { M.favs = []; UI.sel.clear(); }), true)));
+
+  group('Transfer',
+    wide('Export' + (UI.sel.size ? ' ' + UI.sel.size + ' selected' : ' all') + ' to a .favset file', () => exportSet()),
+    wide('Import a .favset file', () => importSet()));
 
   // --- card ---
   const g4 = group('This card');
@@ -2537,6 +2769,15 @@ function repairPlan() {
     const base = (normPath(f.rompath || f.launch).split('/').pop() || 'Game').replace(/\.[^.]+$/, '');
     f.label = ''; f.label = uniqueLabel(base || 'Game', f);
   }) });
+
+  // Same ROM, different type: a distinct identity, but still a duplicate rompath, which is invalid.
+  const seenRom = new Set(), dupRom = [];
+  for (const f of M.favs.slice().sort((a, b) => a._i - b._i)) {
+    if (!f.rompath) continue;
+    if (seenRom.has(f.rompath) && !dupId.includes(f)) dupRom.push(f);
+    seenRom.add(f.rompath);
+  }
+  if (dupRom.length) plan.push({ n: dupRom.length, t: 'Drop extra records pointing at the same ROM', fn: () => removeFavs(dupRom) });
 
   const badType = M.favs.filter(f => ![3, 5, 17, 24].includes(f.type));
   if (badType.length) plan.push({ n: badType.length, t: 'Set unknown item types to 5 (Game)', fn: () => badType.forEach(f => f.type = 5) });
@@ -2682,6 +2923,142 @@ function bulkRename(title, blurb, fn, actName) {
   });
 }
 
+/* ---- find and attach missing box art ---- */
+// Everything a system's Imgs folder holds, keyed by basename, read once per system.
+const ARTIDX = new Map();
+async function artIndex(sys) {
+  if (ARTIDX.has(sys)) return ARTIDX.get(sys);
+  const map = new Map();
+  try {
+    const d = SRC && await SRC.root.childDir(sys);
+    const imgs = d && await d.childDir('Imgs');
+    if (imgs) for (const k of await imgs.list())
+      if (k.kind === 'file') map.set(k.name.replace(/\.[^.]+$/, '').toLowerCase(), k.name);
+  } catch (e) { console.warn(e); }
+  ARTIDX.set(sys, map);
+  return map;
+}
+async function planArt(favs) {
+  const out = [];
+  for (const f of favs) {
+    const have = f.imgpath ? await imgUrl(f.imgpath) : { miss: 'no image path set' };
+    if (have.url) continue;                               // already has art that resolves
+    const sys = systemOf(f);
+    const base = (normPath(f.rompath || '').split('/').pop() || '').replace(/\.[^.]+$/, '');
+    if (!sys || sys === '\u2014' || !base) { out.push({ f, why: 'no ROM path to match on' }); continue; }
+    const idx = await artIndex(sys);
+    const hit = idx.get(base.toLowerCase()) ||
+      idx.get(cleanTitle(base).toLowerCase()) ||
+      idx.get(f.label.toLowerCase());
+    if (!hit) { out.push({ f, why: 'nothing named like it in ' + sys + '/Imgs' }); continue; }
+    const emu = emuDirOf(f.rompath) || emuDirOf(f.launch) || sys;
+    out.push({ f, to: '/mnt/SDCARD/Emu/' + emu + '/../../Roms/' + sys + '/Imgs/' + hit, was: have.miss });
+  }
+  return out;
+}
+function findArt() {
+  const favs = UI.sel.size ? [...UI.sel] : M.favs.slice().sort((a, b) => a._i - b._i);
+  modal('Find missing box art', api => {
+    api.body.appendChild(note('Looks in each system\u2019s Imgs folder for a picture named after the ROM, and fills in ' +
+      'the image path of any favorite whose art is missing or dangling. Favorites whose art already loads are skipped.'));
+    const sum = el('div', 'bytes'); sum.style.color = 'var(--dim)'; sum.textContent = 'Scanning ' + favs.length + '\u2026';
+    const list = el('div', 'rep');
+    api.body.append(sum, list);
+    let plan = [];
+    api.btn('Close', c => c(), 'ghost');
+    const apply = api.btn('Attach', c => {
+      c(); act('attach box art', () => { plan.forEach(p => { if (p.to) p.f.imgpath = p.to; }); });
+    }, 'pri');
+    apply.disabled = true; apply.textContent = 'Scanning\u2026';
+    planArt(favs).then(res => {
+      plan = res;
+      const found = res.filter(p => p.to), stuck = res.filter(p => !p.to);
+      list.innerHTML = '';
+      found.slice(0, 80).forEach(p => { const d = el('div');
+        d.innerHTML = '<span class="ic" style="color:var(--ok)">\u2192</span><span class="trunc">' + esc(p.f.label) +
+          '</span><span class="ms">' + esc(p.to.split('/').pop()) + '</span>'; list.appendChild(d); });
+      stuck.slice(0, 20).forEach(p => { const d = el('div');
+        d.innerHTML = '<span class="ic" style="color:var(--warn)">\u2022</span><span class="trunc">' + esc(p.f.label) +
+          '</span><span class="ms">' + esc(p.why) + '</span>'; list.appendChild(d); });
+      sum.textContent = found.length + ' can be filled in' + (stuck.length ? ' \u00b7 ' + stuck.length + ' found nothing' : '') +
+        ' \u00b7 ' + (favs.length - res.length) + ' already have art';
+      apply.disabled = !found.length;
+      apply.textContent = found.length ? 'Attach ' + found.length : 'Nothing to attach';
+    });
+  });
+}
+
+/* ---- export / import a favorites set ---- */
+function exportSet() {
+  const favs = UI.sel.size ? clipOrder([...UI.sel]) : displayOrder();
+  download('favorites-' + stamp() + '.favset', clipPayload(favs));
+  toast('Exported ' + favs.length + ' favorite' + (favs.length > 1 ? 's' : ''));
+}
+function importSet() {
+  const inp = el('input'); inp.type = 'file'; inp.accept = '.favset,.json,.txt,text/plain';
+  inp.onchange = async () => {
+    const file = inp.files && inp.files[0];
+    if (!file) return;
+    const rows = clipParse(await file.text());
+    if (!rows) return toast('That file is not a favorites set', 'err');
+    pasteRecords(rows);
+  };
+  inp.click();
+}
+
+/* ---- near-duplicates ---- */
+// Not the exact duplicates validate() blocks: these are the same game favorited twice
+// under different systems, or two entries whose tidied titles match.
+function nearDupes() {
+  const groups = new Map();
+  for (const f of M.favs) {
+    const base = (normPath(f.rompath || '').split('/').pop() || '').replace(/\.[^.]+$/, '');
+    const key = cleanTitle(base || f.label).toLowerCase().replace(/[^a-z0-9]+/g, '');
+    if (!key) continue;
+    const a = groups.get(key) || []; a.push(f); groups.set(key, a);
+  }
+  return [...groups.values()].filter(a => a.length > 1)
+    .sort((a, b) => b.length - a.length || nameCmp(a[0].label, b[0].label));
+}
+function showNearDupes() {
+  const gs = nearDupes();
+  modal('Near-duplicates', api => {
+    if (!gs.length) { api.body.appendChild(note('No near-duplicates. Every favorite looks like a distinct game.', 'ok')); return; }
+    api.body.appendChild(note('These look like the same game favorited more than once \u2014 often the same title under two ' +
+      'systems, or two dumps of one ROM. They are all valid entries, so nothing is wrong with the file; tick the ones ' +
+      'you do not want and remove them. The first in each group is left alone by "Keep the first of each".'));
+    const picked = new Set();
+    const list = el('div', 'rep');
+    gs.slice(0, 60).forEach(g => {
+      const h = el('div');
+      h.innerHTML = '<span class="ic" style="color:var(--dir)">\u25b8</span><span>' + esc(cleanTitle(g[0].label)) +
+        '</span><span class="ms">' + g.length + ' entries</span>';
+      list.appendChild(h);
+      g.forEach((f, i) => {
+        const d = el('div'); d.style.paddingLeft = '18px';
+        const cb = el('input'); cb.type = 'checkbox'; cb.style.accentColor = 'var(--fav)';
+        cb.onchange = () => { cb.checked ? picked.add(f) : picked.delete(f); sync(); };
+        const sp = el('span', 'trunc', f.label); sp.style.flex = '1';
+        const ms = el('span', 'ms', systemOf(f) + (i === 0 ? ' \u00b7 first' : ''));
+        d.append(cb, sp, ms); list.appendChild(d);
+      });
+    });
+    api.body.appendChild(list);
+    const sum = el('div', 'bytes'); sum.style.color = 'var(--dim)'; api.body.appendChild(sum);
+    const sync = () => { sum.textContent = picked.size + ' selected for removal'; rm.disabled = !picked.size; rm.textContent = 'Remove ' + picked.size; };
+    api.btn('Close', c => c(), 'ghost');
+    api.btn('Keep the first of each', c => {
+      c();
+      const drop = gs.flatMap(g => g.slice(1));
+      confirmBox('Remove ' + drop.length + ' near-duplicate' + (drop.length > 1 ? 's' : '') + '?',
+        'The first entry in each group stays. The ROM files are untouched.',
+        'Remove', () => act('remove near-duplicates', () => removeFavs(drop)), true);
+    });
+    const rm = api.btn('Remove 0', c => { c(); act('remove near-duplicates', () => removeFavs([...picked])); }, 'danger');
+    sync();
+  });
+}
+
 function openCheck() {
   const v = validate();
   const plan = repairPlan();
@@ -2757,6 +3134,21 @@ function openLoadReport() {
         r.innerHTML = '<span class="ic">' + esc(x.file) + ':' + x.line + '</span><span class="trunc">' +
           esc(x.raw.slice(0, 80)) + '</span><span class="ms">' + esc(x.keys.join(', ')) + '</span>';
         d.appendChild(r); });
+      api.body.appendChild(d);
+    }
+    if (M.dupAssign && M.dupAssign.length) {
+      api.body.appendChild(note('favourite-folders.json assigns ' + M.dupAssign.length +
+        ' game(s) to more than one folder. A game can only be in one place, so the last row for each wins — ' +
+        'that is what is shown here, and what saving will write. The list below names the folder that was ' +
+        'dropped and the one that was kept.'));
+      const d = el('div', 'rep');
+      M.dupAssign.slice(0, 20).forEach(x => {
+        const nm = id => id ? ((folderById(id) || {}).name || id) : 'Favorites';
+        const r = el('div');
+        r.innerHTML = '<span class="ic" style="color:var(--warn)">!</span><span class="trunc">' +
+          esc(x.key.split('/').pop()) + '</span><span class="ms">' + esc(nm(x.from)) + ' \u2192 ' + esc(nm(x.to)) + '</span>';
+        d.appendChild(r);
+      });
       api.body.appendChild(d);
     }
     if (M.favs.length > 1000) api.body.appendChild(note('This card has ' + M.favs.length + ' favorites. ' +
@@ -2873,7 +3265,7 @@ function openSave() {
 
     api.btn('Cancel', c => c(), 'ghost');
     api.btn('Save', async (c) => {
-      let published = false;
+      let published = false, favWritten = false;
       try {
         const favOut = serializeFav(UI.writeOrder), sideOut = serializeSide(gen);
         if (mode === 'dl') {
@@ -2895,12 +3287,16 @@ function openSave() {
             }
           }
           await writeFile(dh, 'favourite.json', favOut);
+          favWritten = true;
           await writeFile(dh, 'favourite-folders.json', sideOut);
           published = true;                       // from here on the card already holds the new data
           toast('Written to the card');
         }
         if (mode === 'card') SRC.noSidecar = false;                       // it exists now
         if (UI.writeOrder) displayOrder().forEach((f, i) => f._i = i);   // model now matches the file on disk
+        // The file just written has one assignment per game and no orphan rows, so the
+        // warnings about the file we read are no longer about the file that exists.
+        M.dupAssign = []; M.staleCount = 0;
         M.generation = gen; MODELV++; UI.dirty = false;
         // Everything below is housekeeping. Failing here does not un-write the two files.
         if (mode === 'card') {
@@ -2916,12 +3312,146 @@ function openSave() {
         console.error(e);
         if (published) {
           // Both files reached the card; only the tidy-up afterwards went wrong.
+          M.dupAssign = []; M.staleCount = 0;
           M.generation = gen; MODELV++; UI.dirty = false; render(); c();
           toast('Saved, but the tidy-up afterwards failed: ' + (e.message || 'unknown error'), 'err');
+        } else if (favWritten) {
+          // The card is now half-written: membership is new, folders and order are old.
+          // Mark it dirty even if this save started from a clean state, so the unsaved dot
+          // shows and the next save rewrites both files.
+          UI.dirty = true; render();
+          c();
+          modal('Half-written save', mi => {
+            mi.body.appendChild(note('favourite.json was written to the card, but favourite-folders.json failed: ' +
+              (e.message || 'unknown error') + '.\n' +
+              'The two files are now out of step — the card has your new list of favorites, but the old folders and ' +
+              'order. MainUI will still start, and no favorite is lost.\n' +
+              'Fix it by saving again, which rewrites both. If saving keeps failing, restore this save\u2019s ' +
+              'timestamped .bak files, which were written before anything was overwritten.', 'err'));
+            mi.btn('Close', x => x(), 'ghost');
+            mi.btn('Try saving again', x => { x(); openSave(); }, 'pri');
+          });
         } else toast(e.message || 'Save failed', 'err');
       }
     }, 'pri');
   });
+}
+
+/* ============================ 14b. keyboard navigation ============================ */
+// Works off the rendered rows, so it follows the list and the grid without a second model.
+const navRows = () => [...document.querySelectorAll('#list [data-kind]')];
+function cursorIndex(rows) {
+  if (UI.cursor) { const i = rows.findIndex(r => r._fav === UI.cursor || r._folder === UI.cursor); if (i >= 0) return i; }
+  const s = rows.findIndex(r => r.classList.contains('sel'));
+  return s;
+}
+function focusRow(rows, i, extend) {
+  if (!rows.length) return;
+  i = Math.max(0, Math.min(i, rows.length - 1));
+  const row = rows[i];
+  UI.cursor = row._fav || row._folder || null;
+  if (row._fav) {
+    if (extend) {
+      const from = Math.max(0, cursorIndexBefore);
+      const [a, b] = from <= i ? [from, i] : [i, from];
+      for (let k = a; k <= b; k++) if (rows[k]._fav) UI.sel.add(rows[k]._fav);
+    } else { UI.sel.clear(); UI.sel.add(row._fav); UI.lastSel = row._fav; }
+  } else if (!extend) UI.sel.clear();
+  render();
+  const live = navRows()[i];
+  if (live) {
+    live.classList.add('cursor');
+    if (live.scrollIntoView) live.scrollIntoView({ block: 'nearest' });
+  }
+}
+let cursorIndexBefore = 0;
+function navKey(e) {
+  if (!M || document.querySelector('.mask') || MENUS.length) return false;
+  const t = e.target;
+  if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return false;
+  if (t && t.closest && t.closest('#pLibrary, #pTools, #pFolders')) return false;
+  const rows = navRows();
+  if (!rows.length) return false;
+  const cur = cursorIndex(rows);
+  cursorIndexBefore = cur < 0 ? 0 : cur;
+  const cols = PREFS.view === 'grid' ? gridColumns() : 1;
+  const step = d => { focusRow(rows, (cur < 0 ? (d > 0 ? 0 : rows.length - 1) : cur + d), e.shiftKey); return true; };
+  const vstep = d => {                      // visual row movement, falling back to index maths
+    if (PREFS.view === 'grid' && cur >= 0) {
+      const g = geoStep(rows, cur, d);
+      if (g >= 0) { focusRow(rows, g, e.shiftKey); return true; }
+    }
+    return step(d > 0 ? cols : -cols);
+  };
+  switch (e.key) {
+    case 'ArrowDown': e.preventDefault(); return vstep(1);
+    case 'ArrowUp': e.preventDefault(); return vstep(-1);
+    case 'ArrowRight':
+      if (PREFS.view === 'grid') { e.preventDefault(); return step(1); }
+      if (cur >= 0 && rows[cur]._folder) { e.preventDefault(); UI.cwd = rows[cur]._folder.id; UI.cursor = null; UI.sel.clear(); UI.open.add(UI.cwd); render(); return true; }
+      return false;
+    case 'ArrowLeft':
+      if (PREFS.view === 'grid' && cur >= 0) { e.preventDefault(); return step(-1); }
+      e.preventDefault(); goUp(); return true;
+    case 'Home': e.preventDefault(); return focusRow(rows, 0, e.shiftKey), true;
+    case 'End': e.preventDefault(); return focusRow(rows, rows.length - 1, e.shiftKey), true;
+    case 'PageDown': e.preventDefault(); return step(10 * cols);
+    case 'PageUp': e.preventDefault(); return step(-10 * cols);
+    case 'Enter':
+      if (cur < 0) return false;
+      e.preventDefault();
+      if (rows[cur]._folder) { UI.cwd = rows[cur]._folder.id; UI.cursor = null; UI.sel.clear(); UI.open.add(UI.cwd); render(); }
+      else editItem(rows[cur]._fav);
+      return true;
+  }
+  // type-ahead
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && /\S/.test(e.key)) {
+    const now = Date.now();
+    TYPEAHEAD.buf = (now - TYPEAHEAD.at < 900 ? TYPEAHEAD.buf : '') + e.key.toLowerCase();
+    TYPEAHEAD.at = now;
+    const hit = rows.findIndex(r => (r._fav ? r._fav.label : r._folder ? r._folder.name : '').toLowerCase().startsWith(TYPEAHEAD.buf));
+    if (hit >= 0) { e.preventDefault(); focusRow(rows, hit, false); return true; }
+  }
+  return false;
+}
+const TYPEAHEAD = { buf: '', at: 0 };
+// A folder card spans two CSS columns but is one DOM entry, so index +/- columns lands
+// in the wrong place around folders. Step to whichever card on the next visual row is
+// nearest horizontally instead. Returns -1 when there is no layout to measure.
+function geoStep(rows, cur, dir) {
+  const c = rows[cur] && rows[cur].getBoundingClientRect ? rows[cur].getBoundingClientRect() : null;
+  if (!c || !c.width || !c.height) return -1;
+  const cx = c.left + c.width / 2;
+  let band = null;
+  rows.forEach((n, i) => {
+    if (i === cur || !n.getBoundingClientRect) return;
+    const r = n.getBoundingClientRect();
+    if (!r.height) return;
+    if (dir > 0 ? r.top <= c.top + 1 : r.top >= c.top - 1) return;
+    if (band === null || (dir > 0 ? r.top < band : r.top > band)) band = r.top;
+  });
+  if (band === null) return -1;
+  let best = -1, bestDist = Infinity;
+  rows.forEach((n, i) => {
+    if (!n.getBoundingClientRect) return;
+    const r = n.getBoundingClientRect();
+    if (!r.height || Math.abs(r.top - band) > 2) return;
+    const d = Math.abs(r.left + r.width / 2 - cx);
+    if (d < bestDist) { bestDist = d; best = i; }
+  });
+  return best;
+}
+function gridColumns() {
+  const L = $('#list'); if (!L) return 1;
+  // Folder cards span two columns, and they render first — measuring one of those would
+  // halve the count. Measure an item card, and fall back to the CSS track width.
+  const probe = L.querySelector('[data-kind="item"]') || L.querySelector('[data-kind]');
+  if (!probe || !probe.getBoundingClientRect) return 1;
+  const tot = L.getBoundingClientRect().width;
+  let cw = probe.getBoundingClientRect().width;
+  if (probe.dataset.kind === 'folder') cw = (cw - 12) / 2;      // undo the span-2 plus its gap
+  if (!(cw > 0) || !(tot > 0)) return 1;                        // nothing measurable yet
+  return Math.max(1, Math.min(40, Math.round((tot + 12) / (cw + 12)) || 1));
 }
 
 /* ============================ 15b. clipboard ============================ */
@@ -2978,7 +3508,7 @@ function clipReady(e) {
   return true;
 }
 function clipMark() {
-  document.querySelectorAll('#list .it[data-kind="item"]').forEach(r =>
+  document.querySelectorAll('#list [data-kind="item"]').forEach(r =>
     r.classList.toggle('cut', !!(CLIP && CLIP.mode === 'cut' && CLIP.favs.includes(r._fav))));
 }
 function clipClear() { if (CLIP) { CLIP = null; clipMark(); } }
@@ -3049,7 +3579,7 @@ function rescan() {
 
 /* ============================ 16. boot ============================ */
 function reset() {
-  M = null; SRC = null; LIB = []; LIBBY = new Map(); HIST = { u: [], r: [] }; dropImages(); hidePop();
+  M = null; SRC = null; LIB = []; LIBBY = new Map(); HIST = { u: [], r: [] }; ARTIDX.clear(); dropImages(); hidePop();
   $('#app').classList.add('hide'); $('#drop').classList.remove('hide');
   $('#dcap').textContent = 'Reads favourite.json, favourite-folders.json, each *_cache6.db and the box art in the Imgs folders.';
 }
@@ -3119,6 +3649,7 @@ function wireApp() {
     }
     if (e.key === 'Delete' || e.key === 'Backspace') { if (UI.sel.size) { e.preventDefault(); removeSelected(); } return; }
     if (e.key === 'F2' && UI.sel.size === 1) { editItem([...UI.sel][0]); return; }
+    if (!e.altKey && navKey(e)) return;
     if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       if (!UI.sel.size) return;
       e.preventDefault();
@@ -3347,7 +3878,7 @@ function folderMenu(e, f) {
   ]);
 }
 function backgroundMenu(e) {
-  if (e.target.closest('.it')) return;
+  if (e.target.closest('[data-kind]')) return;
   e.preventDefault();
   const items = visibleItems();
   menu(e.clientX, e.clientY, [

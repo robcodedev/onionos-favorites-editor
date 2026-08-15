@@ -9,7 +9,7 @@ and write the files back with a backup.
 For best results, use a patched MainUI binary from [github.com/robcodedev/onionos-mainui-patcher](https://github.com/robcodedev/onionos-mainui-patcher) 
 with folder support.
 
-![alt text](screendump.jpg "Screen dump")
+![The editor showing the favorites list, the folder tree and the system rail](screendump.jpg)
 
 ---
 
@@ -46,7 +46,8 @@ Nothing leaves your machine, and no file on the card is touched until you press 
 ## Important: stock vs. patched MainUI
 
 Stock OnionOS reads `favourite.json` and **nothing else**. Folders live in a separate sidecar file
-that stock builds ignore entirely. That means not every change reaches every device:
+that stock builds ignore entirely, so for folder support you need a MainUI patched with
+[onionos-mainui-patcher](https://github.com/robcodedev/onionos-mainui-patcher). That means not every change reaches every device:
 
 | Change | Stock MainUI | Patched MainUI |
 |---|---|---|
@@ -88,6 +89,9 @@ The Save dialog restates this every time, so it's never a surprise.
 - Cross-references favorites against the caches and flags any that point at a ROM no cache knows
   about - usually a deleted file, sometimes a system that hasn't been browsed on the device since
   it changed.
+- Warns when the sidecar assigns one game to more than one folder. Only the last such row counts,
+  which is what gets loaded and what saving rewrites, and the load report names both the folder that
+  was dropped and the one that was kept.
 - Warns when `favourite-folders.json` is absent, which means the device is running a stock MainUI
   with no folder support. Everything except folders still works and still applies on the device.
 - Warns about system folders that hold ROMs but have no cache database - folders that are empty, or
@@ -102,7 +106,17 @@ The Save dialog restates this every time, so it's never a surprise.
 
 ### Organizing
 
-- Two-pane explorer: folder tree on the left, contents on the right.
+- Two-pane explorer: folder tree on the left, contents on the right, as a list or as cover art.
+- **Search finds games in every folder**, not just the one you are in. Each hit carries a badge
+  showing which folder it lives in; click the badge to jump there. A toolbar button narrows the
+  search back to the current folder, and remembers your choice.
+- Dragging works the same whether or not a filter is on: the row you drop next to decides both the
+  position and the folder, so dropping a result beside one from another folder moves it there.
+- **Cover art view** shows each favorite as a tile with its box art, read from the card. Each cover
+  sits in an 80x80 frame and is shown whole, never cropped or enlarged, so a wide screenshot and a
+  tall boxart both fit the same grid. Folders take a double-width tile. Selection, context menus,
+  drag and drop all behave exactly as in the list; arrow keys move by row and column. The toggle is
+  the rightmost button on the toolbar.
 - Multi-select with click, Ctrl-click and Shift-click.
 - **Full drag and drop in both panes.** Every folder row has three drop zones: the top and bottom
   edges reorder it among its siblings, marked by an orange insertion line, while the middle drops
@@ -144,7 +158,9 @@ The Library tab lists every ROM on the card, read straight from the cache databa
 - Right-click empty space for list-wide actions, including **Add every shown game**, which turns a
   search like `metal slug` into a batch add.
 - **Drag a selection straight into the favorites list** - onto a folder row, a tree node, a
-  breadcrumb, the up-one-level button, or between two items to drop them at an exact position. The
+  breadcrumb, the up-one-level button, or between two items to drop them at an exact position. As
+  with ordinary drags, the row you drop beside decides the folder, so this behaves the same whether
+  or not a search is spanning folders. The
   cursor shows a copy badge rather than a move one, since the library is never altered. Games
   already favorited are skipped rather than duplicated.
 - `Ctrl/⌘ A` selects every shown game when the Library tab is open, leaving the favorites list alone.
@@ -188,12 +204,13 @@ save-blocking error regardless of how they got there.
 
 ### Checking and repairing
 
-**Check and repair** validates both files against the format's rules and offers one-click fixes (17 in all):
+**Check and repair** validates both files against the format's rules and offers one-click fixes (18 in all):
 
 | Detects | Fixes |
 |---|---|
 | Duplicate labels *(blocks saving)* | Renames to `Title (SYSTEM)` |
-| Duplicate identities and ROM paths | Drops the extras |
+| Duplicate identities (same type and path) | Drops the extras |
+| Two records pointing at the same ROM under different types | Drops the extras |
 | Empty labels | Rebuilds from the ROM filename |
 | Unknown item types | Sets them to 5 (Game) |
 | Illegal characters in folder names | Cleans them |
@@ -206,6 +223,19 @@ save-blocking error regardless of how they got there.
 | `launch` naming a different emulator folder than the ROM paths | Repoints it at the right one |
 | Over-long labels and folder paths | Shortens |
 | Sidecar rows with no matching favorite | Drops them |
+
+Three more tools sit under Clean up and Transfer:
+
+- **Find missing box art** looks in each system's `Imgs` folder for a picture named after the ROM and
+  fills in the image path of any favorite whose art is missing or dangling. Matching tries the ROM
+  filename, its tidied title, and the label. Favorites whose art already loads are skipped, and it
+  reports what it could not match and why.
+- **Find near-duplicates** groups favorites that look like the same game - the same title under two
+  systems, or two dumps of one ROM. These are all valid entries, so nothing is broken; tick the ones
+  you do not want, or keep the first of each group.
+- **Export / import a `.favset` file** writes the same tagged NDJSON the clipboard uses, so a set can
+  be backed up before experimenting, shared, or moved between cards without both tabs open. Imports
+  run through the same validator as paste, and never create a duplicate.
 
 Two bulk rename scripts sit alongside them, both with a preview of every change before you commit:
 
@@ -229,6 +259,12 @@ and never block.
   is overwritten, plus a refreshed `favourite-folders.json.bak` afterwards. If that last refresh
   fails, the save still counts - both live files are already on the card - and you get a warning
   rather than a false "save failed".
+- The two files are written in sequence. If the first succeeds and the second does not, you are told
+  exactly that: which file reached the card, why the other failed, and that saving again rewrites
+  both. The editor marks itself unsaved so nothing looks finished when it is not, even if the save
+  started from a clean state.
+- A successful write clears the load-time complaints it has just resolved, so the warning counts
+  describe the files now on the card rather than the ones that were read.
 - Byte sizes and record counts previewed before you commit.
 - `generation` increments once a save completes. In download mode the browser does not report
   whether a file actually reached your disk, so that counts as success - check your downloads
@@ -303,6 +339,11 @@ favorite both.
 | `Ctrl/⌘ S` | Save |
 | `Ctrl/⌘ F` | Focus the filter |
 | `Ctrl/⌘ A` | Select everything in view - favorites, or the library when that tab is open |
+| `↑` `↓` `Home` `End` `PgUp` `PgDn` | Move through the list; `←` `→` too in cover art view |
+| `Shift ↑` `Shift ↓` | Extend the selection |
+| `→` on a folder · `Enter` | Open a folder · edit an item |
+| Type any letters | Jump to the first entry starting with them |
+| `Esc` (nothing selected) | Go up one folder |
 | `Alt ↑` · `Alt ↓` | Move selection up · down |
 | `Alt Shift ↑` · `Alt Shift ↓` | Move selection to top · bottom |
 | `Ctrl/⌘ C` · `Ctrl/⌘ X` | Copy · cut the selected favorites |
@@ -425,6 +466,25 @@ network requests.
 
 ## Changelog
 
+### 1.1 - 2026-08-15
+
+- **Cover art view.** A grid of tiles showing each favorite's box art, with the same selection,
+  context menus, drag and drop as the list. Arrow keys move by row and column.
+- **Search finds games in every folder**, not just the one you are in, with a badge on each hit
+  showing where it lives and a toolbar button to narrow the search back to the current folder.
+- **Full keyboard navigation**: arrows, `Home`/`End`, `PgUp`/`PgDn`, `Shift`+arrow to extend the
+  selection, `Enter` to open or edit, and type-ahead.
+- **Find missing box art** fills in the image path of any favorite whose art is missing or dangling,
+  matching against each system's `Imgs` folder.
+- **Find near-duplicates** groups favorites that look like the same game under two systems, or two
+  dumps of one ROM.
+- **Export and import a `.favset` file**, so a set can be backed up, shared, or moved between cards.
+- **Deselect all** sits beside Select all. The selection buttons are always present and disable
+  themselves, so the toolbar keeps its shape instead of shifting as you select.
+- Bugfix: Drop targets that would change nothing - the folder you are already in, a folder's current parent -
+  no longer light up.
+- Bugfix: Dragging a multiple selection dims every row being moved, not just the one under the pointer.
+
 ### 1.0 - 2026-08-14
 
 Initial release.
@@ -435,7 +495,7 @@ Initial release.
 - Library browser with search, multi-select, batch add and drag-and-drop into any folder.
 - Box art previews: hover cards in both lists, and a live thumbnail in the edit dialog.
 - Sorting with scope, direction and case-sensitivity controls.
-- Check and repair with 17 automatic fixes; saving blocked while errors remain, including oversized
+- Check and repair with automatic fixes; saving blocked while errors remain, including oversized
   output, over-long labels and an invalid sidecar header.
 - Recovery from the MainUI duplicate-label file corruption ([#61][issue61]).
 - Copy, cut and paste with keyboard shortcuts, including pasting between browser tabs.
