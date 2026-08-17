@@ -9,7 +9,7 @@ and write the files back with a backup.
 For best results, use a patched MainUI binary from [github.com/robcodedev/onionos-mainui-patcher](https://github.com/robcodedev/onionos-mainui-patcher) 
 with folder support.
 
-![The editor showing the favorites list, the folder tree and the system rail](screendump.jpg)
+![The editor showing the favorites list, the folder tree and the system rail](screendump.png)
 
 ---
 
@@ -118,6 +118,30 @@ The Save dialog restates this every time, so it's never a surprise.
   drag and drop all behave exactly as in the list; arrow keys move by row and column. The toggle is
   the rightmost button on the toolbar.
 - Multi-select with click, Ctrl-click and Shift-click.
+- **Folders can be selected too.** A plain click still opens one, but Ctrl-click or Shift-click
+  selects instead, in the list, the cover art view and the sidebar tree alike. In the sidebar, the
+  folder you are currently inside is marked with an amber bar down its left edge; a folder you have
+  selected gets a blue outline. They are different things - being somewhere is not the same as
+  having picked it - so Ctrl-click the current folder as well if you want it included. Selected folders can
+  be moved, deleted or dragged as a group. Folders and favorites are selected separately - picking
+  one kind clears the other - so Move and Remove are never ambiguous about what they will act on.
+- **Deleting a folder asks what to do with what is inside.** `Delete` removes the folder and the
+  favorites in it. The context menu also offers *Delete folder, keep the favorites*, which is the
+  older behaviour: the folder goes and its contents move up a level. Both say exactly how many
+  favorites and subfolders are involved before you commit, and both are a single undo step. Either
+  way the ROM files on the card are untouched.
+- Selecting a folder and something inside it and then moving them moves the outer one only, since
+  the inner folder travels with it.
+- A drop target only lights up if the drag can actually land there, and when it cannot it says why
+  while the drag is still in the air: the row turns red and a message names the reason - *"Racing has
+  subfolders of its own, and MainUI allows only three levels"*, *"a folder called Bravo is already
+  there"*, *"that is inside Shmups"*. This matters more than it sounds, because the three-level limit
+  refuses a lot of otherwise reasonable moves, and a target that simply ignores you is
+  indistinguishable from a broken one. When a move works for some of a selection but not all, the
+  ones that stayed are listed afterwards with their reasons.
+- After a move, the folders that could not go stay selected and everything else is deselected. What
+  remains highlighted is exactly what did not move, so the next drag carries only that - never a
+  leftover from an earlier command you had forgotten was still selected.
 - **Full drag and drop in both panes.** Every folder row has three drop zones: the top and bottom
   edges reorder it among its siblings, marked by an orange insertion line, while the middle drops
   it inside, marked in green. Items reorder the same way. Drag onto a breadcrumb, the tree, or the
@@ -344,6 +368,8 @@ favorite both.
 | `→` on a folder · `Enter` | Open a folder · edit an item |
 | Type any letters | Jump to the first entry starting with them |
 | `Esc` (nothing selected) | Go up one folder |
+| `Ctrl/⌘ click` · `Shift click` on a folder | Select it instead of opening it |
+| `Delete` on a folder selection | Delete the folders and the favorites inside them |
 | `Alt ↑` · `Alt ↓` | Move selection up · down |
 | `Alt Shift ↑` · `Alt Shift ↓` | Move selection to top · bottom |
 | `Ctrl/⌘ C` · `Ctrl/⌘ X` | Copy · cut the selected favorites |
@@ -465,6 +491,23 @@ network requests.
 ---
 
 ## Changelog
+
+### 1.2 - 2026-08-17
+
+- **Multiple folders can be selected.** Ctrl-click or Shift-click a folder in the list, the cover 
+  art view or the sidebar instead of opening it, then move, delete or drag the selection as a group. 
+  In the sidebar the folder you are inside is marked with an amber bar and a selected folder with a 
+  blue outline, so the two are never confused.
+- **Deleting a folder asks what to do with its contents.** `Delete` removes the folder and the
+  favorites inside it; the context menu also offers the older behaviour of keeping them and moving
+  them up a level.
+- **Drop targets say what they will do, and why they will not.** Both the green drop-inside area and
+  the orange insertion line refuse a drag they cannot take, and name the reason while the drag is
+  still in the air - three-level limit, a name already taken at the destination, an over-long path,
+  or a folder being dropped inside itself. When a move works for part of a selection, the folders
+  that stayed are listed with their reasons and remain selected.
+- Assorted robustness: every recursive walk over the folder tree is now depth- and cycle-guarded,
+  and a batch move that is rejected leaves the model exactly as it was.
 
 ### 1.1 - 2026-08-15
 

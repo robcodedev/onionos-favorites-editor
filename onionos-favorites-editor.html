@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Favorites Editor for OnionOS - v1.1
+  Favorites Editor for OnionOS - v1.2
   A single-file, offline editor for favourite.json and favourite-folders.json.
 
   Copyright (C) 2026 robcodedev, https://github.com/robcodedev
@@ -24,7 +24,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex, nosnippet">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<meta name="version" content="1.1">
+<meta name="version" content="1.2">
 <meta name="description" content="Offline editor for OnionOS favourite.json and favourite-folders.json.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzE1MWEyMyIvPjxyZWN0IHg9IjEuMjUiIHk9IjEuMjUiIHdpZHRoPSIyOS41IiBoZWlnaHQ9IjI5LjUiIHJ4PSI2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyYTMzNDEiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTE2IDYuNmwyLjk0IDUuOTYgNi41OC45Ni00Ljc2IDQuNjQgMS4xMiA2LjU1TDE2IDIxLjYybC01Ljg4IDMuMDkgMS4xMi02LjU1LTQuNzYtNC42NCA2LjU4LS45NnoiIGZpbGw9IiNmMGE5M2IiLz48L3N2Zz4=">
@@ -76,8 +76,8 @@ button{background:none;border:0;cursor:pointer}
 .btn.ico{width:30px;padding:0;justify-content:center}
 .btn.sm.ico{width:26px}
 .btn.fixw{min-width:116px;justify-content:center}
-.k.selcount{margin-right:4px;flex:0 0 auto;white-space:nowrap}
-.k.selcount i{display:inline-block;min-width:40px;text-align:right;font-style:normal}
+.k.selcount{margin-right:4px;flex:0 0 auto;white-space:nowrap;min-width:96px;text-align:right}
+.k.selcount i{display:inline-block;min-width:34px;text-align:right;font-style:normal}
 .btn.sm.ico svg{display:block}
 .vsep{width:1px;height:17px;background:var(--line);margin:0 3px;flex:0 0 auto}
 .btn.wide{width:100%;justify-content:flex-start;height:auto;min-height:32px;padding:7px 11px;
@@ -166,8 +166,12 @@ header{display:flex;align-items:center;gap:14px;padding:9px 14px;background:rgba
 .tn{display:flex;align-items:center;gap:6px;height:29px;padding:0 7px;border-radius:var(--rs);
   color:var(--dim);text-align:left;width:100%;transition:background .1s}
 .tn:hover{background:var(--panel2);color:var(--tx)}
-.tn[aria-current="true"]{background:var(--selbg);color:var(--tx);box-shadow:inset 0 0 0 1px var(--selline)}
+.tn[aria-current="true"]{background:var(--panel2);color:var(--tx)}
+.tn[aria-current="true"]:before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:2px;
+  border-radius:0 2px 2px 0;background:var(--fav)}
+.tn{position:relative}
 .tn.dropinto{background:#1d3b2f;box-shadow:inset 0 0 0 1px var(--ok)}
+.tn.fsel{background:var(--selbg);box-shadow:inset 0 0 0 1px var(--selline);color:var(--tx)}
 .tn.dragging{opacity:.4}
 .tn[draggable="true"]{cursor:grab}
 .cr.dropinto{background:#1d3b2f;box-shadow:inset 0 0 0 1px var(--ok)}
@@ -205,6 +209,11 @@ header{display:flex;align-items:center;gap:14px;padding:9px 14px;background:rgba
 .it.cut{opacity:.4}
 .it.dropinto{background:#1d3b2f;border-color:var(--ok)}
 .card.dropinto{background:#1d3b2f;border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.nodrop{background:#3a1f26!important;box-shadow:inset 0 0 0 1px var(--bad)!important}
+.draghint{position:fixed;display:none;left:50%;bottom:52px;transform:translateX(-50%);z-index:79;
+  pointer-events:none;max-width:min(560px,90vw);padding:8px 15px;border-radius:99px;
+  background:#2c1a1f;border:1px solid #6e3038;color:#ffc4c8;font-size:12.5px;
+  box-shadow:0 12px 34px rgba(0,0,0,.55);text-align:center}
 .it.dragging{opacity:.35}
 .it.cursor{box-shadow:inset 0 0 0 1px var(--dir)}
 .tag.where{cursor:pointer;background:#241f3a;color:#b9adff;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -464,7 +473,7 @@ label.f .k{display:flex;justify-content:space-between;align-items:baseline}
         </svg>
       </div>
       <div class="mtx">
-        <h1>Favorites&nbsp;Editor<span class="ver">v1.1</span></h1>
+        <h1>Favorites&nbsp;Editor<span class="ver">v1.2</span></h1>
         <p>For OnionOS<span class="sep">·</span>offline<span class="sep">·</span>no data uploaded</p>
       </div>
     </div>
@@ -854,7 +863,8 @@ let LIB = [];            // [{disp,path,np,imgpath,system,dir,notgame}]
 let LIBBY = new Map();   // normalised rom path -> lib entry
 let UI = { cwd: '', sel: new Set(), q: '', lq: '', sysFilter: '', tab: 'pFolders', dirty: false,
            sort: { scope: 'folder', key: 'label', dir: 'asc' }, sortCase: false, railOpen: false,
-           writeOrder: true ,
+           writeOrder: true,
+           fsel: new Set(), flast: null,
            libSel: new Set(), libView: [], libLast: null };
 let HIST = { u: [], r: [] };
 let MODELV = 0;                       // bumped on every model change
@@ -1085,9 +1095,13 @@ function validate(auto) {
 // Depth-first walk of what you see: folders (and their contents) first, then loose root items —
 // the same "folders before items" rule MainUI applies at every level.
 function displayOrder() {
-  const out = [];
+  const out = [], seen = new Set();
   const walk = parent => {
-    for (const fo of childFolders(parent)) { out.push(...itemsIn(fo.id)); walk(fo.id); }
+    for (const fo of childFolders(parent)) {
+      if (seen.has(fo.id)) continue;
+      seen.add(fo.id);
+      out.push(...itemsIn(fo.id)); walk(fo.id);
+    }
   };
   walk('');
   out.push(...itemsIn(''));
@@ -1108,8 +1122,11 @@ function serializeFav(useDisplayOrder) {
 }
 function serializeSide(gen) {
   const out = [JSON.stringify({ schema: 1, generation: gen })];
+  const seenF = new Set();
   const walk = parent => {
     for (const f of childFolders(parent)) {
+      if (seenF.has(f.id)) continue;
+      seenF.add(f.id);
       out.push(JSON.stringify({ kind: 'folder', id: f.id, parent: f.parent, name: f.name, order: f.order }));
       walk(f.id);
     }
@@ -1119,7 +1136,8 @@ function serializeSide(gen) {
     for (const f of itemsIn(folderId)) out.push(JSON.stringify({ kind: 'item', key: identKey(f), type: f.type, folder: f.folder, order: f.order }));
   };
   emit('');
-  const all = parent => { for (const f of childFolders(parent)) { emit(f.id); all(f.id); } };
+  const seenA = new Set();
+  const all = parent => { for (const f of childFolders(parent)) { if (seenA.has(f.id)) continue; seenA.add(f.id); emit(f.id); all(f.id); } };
   all('');
   return out.join('\n') + '\n';
 }
@@ -1144,12 +1162,12 @@ function restore(s) {
 function undo() {
   if (!HIST.u.length) return;
   const e = HIST.u.pop(); HIST.r.push({ name: e.name, state: snap() });
-  restore(e.state); UI.sel.clear(); reseqAll(); render(); toast('Undid ' + e.name);
+  restore(e.state); clearSelections(); reseqAll(); render(); toast('Undid ' + e.name);
 }
 function redo() {
   if (!HIST.r.length) return;
   const e = HIST.r.pop(); HIST.u.push({ name: e.name, state: snap() });
-  restore(e.state); UI.sel.clear(); reseqAll(); render(); toast('Redid ' + e.name);
+  restore(e.state); clearSelections(); reseqAll(); render(); toast('Redid ' + e.name);
 }
 
 /* ============================ 6. mutations ============================ */
@@ -1229,10 +1247,15 @@ function moveFolder(id, dest) {
   if (dd < 0) throw new Error('That destination folder is broken. Run Repair first.');
   const own = depthOf(id);
   const deep = own < 0 ? 0 : Math.max(...subtreeIds(id).map(x => depthOf(x))) - own;
-  const oldParent = f.parent;
+  const oldParent = f.parent, oldOrder = f.order;
   if (dd + 1 + deep > 3) throw new Error('That move would go past three folder levels.');
   f.parent = dest; f.order = childFolders(dest).length;
-  for (const d of subtreeIds(id)) if (bytes(pathOf(d)) > 255) { f.parent = oldParent; throw new Error('That move would push a path past 255 bytes.'); }
+  for (const d of subtreeIds(id)) if (bytes(pathOf(d)) > 255) {
+    // folderBatch swallows this so the rest of a batch can continue, so undo the
+    // order change here too - act() will not be rolling the snapshot back.
+    f.parent = oldParent; f.order = oldOrder;
+    throw new Error('That move would push a path past 255 bytes.');
+  }
   return true;
 }
 function deleteFolder(id) {
@@ -1243,6 +1266,22 @@ function deleteFolder(id) {
   M.folders = M.folders.filter(x => x.id !== id);
   if (UI.cwd === id) UI.cwd = up;
   return true;
+}
+// Delete a folder and everything under it, favourites included.
+function deleteFolderDeep(id) {
+  const f = folderById(id); if (!f) return 0;
+  const up = f.parent;
+  const set = new Set(subtreeIds(id));
+  const doomed = M.favs.filter(x => set.has(x.folder));
+  removeFavs(doomed);
+  M.folders = M.folders.filter(x => !set.has(x.id));
+  if (set.has(UI.cwd)) UI.cwd = folderById(up) ? up : '';
+  UI.fsel.delete(id);
+  return doomed.length;
+}
+function countInside(id) {
+  const set = subtreeIds(id);
+  return { items: set.reduce((a, x) => a + itemsIn(x).length, 0), folders: set.length - 1 };
 }
 function moveItems(favs, dest, atIndex) {
   const list = itemsIn(dest).filter(f => !favs.includes(f));
@@ -1456,7 +1495,8 @@ async function ingest(root) {
     HIST = { u: [], r: [] };
     UI = { cwd: '', sel: new Set(), q: '', lq: '', sysFilter: '', tab: 'pFolders', dirty: false,
          sort: { scope: 'folder', key: 'label', dir: 'asc' }, sortCase: false, railOpen: false,
-         writeOrder: UI.writeOrder !== false ,
+         writeOrder: UI.writeOrder !== false,
+         fsel: new Set(), flast: null,
          libSel: new Set(), libView: [], libLast: null };
     $('#drop').classList.add('hide');
     $('#app').classList.remove('hide');
@@ -1476,6 +1516,9 @@ let VALID = { errs: [], warns: [], ok: true };
 
 function render() {
   if (!M) return;
+  // A folder can vanish under a selection - deleted, repaired away, undone. Prune first,
+  // so counts, buttons and actions always describe folders that actually exist.
+  if (UI.fsel.size) for (const id of [...UI.fsel]) if (!folderById(id)) UI.fsel.delete(id);
   VALID = validate();
   renderHead(); renderRail(); renderTree(); renderCrumbs(); renderTool(); renderList(); renderStatus();
   if (UI.tab === 'pLibrary') { $('#libRows') ? refreshLib() : renderLibrary(); }
@@ -1565,21 +1608,40 @@ function renderTree() {
   ex.onclick = () => { UI.open = new Set(['', ...M.folders.map(f => f.id)]); render(); };
   const co = el('button', 'btn sm'); co.innerHTML = ICO.collapse + '<span>Collapse</span>';
   co.title = 'Hide every subfolder'; co.disabled = !nested;
-  co.onclick = () => { UI.open = new Set(); render(); };
+  co.onclick = () => { UI.open = new Set(); UI.fsel.clear(); render(); };
   row.append(ex, co); bar.append(nf, row); p.appendChild(bar);
   const tree = el('div', 'tree'); p.appendChild(tree);
   UI.open = UI.open || new Set();
+  const seen = new Set();
   const node = (id, name, depth) => {
+    if (depth > 8 || seen.has(id)) return;          // damaged data must not spin the renderer
+    seen.add(id);
     const b = el('button', 'tn'); b.style.paddingLeft = (7 + depth * 13) + 'px';
     b.setAttribute('aria-current', UI.cwd === id);
+    if (id && UI.fsel.has(id)) b.classList.add('fsel');
     const kids = childFolders(id);
     const tw = el('span', 'tw', kids.length ? (UI.open.has(id) ? '▾' : '▸') : '');
-    tw.onclick = e => { e.stopPropagation(); UI.open.has(id) ? UI.open.delete(id) : UI.open.add(id); renderTree(); };
+    tw.onclick = e => {
+      // Only intercept a plain click on a twisty that has something to expand. A modifier
+      // click, or a click on the blank twisty of a leaf, belongs to the row's own handler -
+      // otherwise this 14px strip silently swallows selections.
+      if (e.ctrlKey || e.metaKey || e.shiftKey || !kids.length) return;
+      e.stopPropagation();
+      UI.open.has(id) ? UI.open.delete(id) : UI.open.add(id);
+      renderTree();
+    };
     const ic = el('span'); ic.innerHTML = SVG.folder; ic.style.color = id === '' ? 'var(--fav)' : 'var(--dir)';
     const nm = el('span', 'nm', name);
     const ct = el('span', 'ct', String(itemsIn(id).length));
     b.append(tw, ic, nm, ct);
-    b.onclick = () => { UI.cwd = id; UI.sel.clear(); UI.open.add(id); render(); };
+    b.onclick = e => {
+      if (id && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+        const order = []; const walk = p => childFolders(p).forEach(k => { order.push(k.id); if (UI.open.has(k.id)) walk(k.id); });
+        walk('');
+        return selectFolder(id, e, order);
+      }
+      UI.cwd = id; clearSelections(); UI.open.add(id); render();
+    };
     if (id) {
       b.oncontextmenu = e => folderMenu(e, folderById(id));
       b.draggable = true;
@@ -1653,18 +1715,23 @@ function renderTool() {
   t.appendChild(sc);
 
   const nf = el('button', 'btn sm', 'New folder'); nf.onclick = () => promptNewFolder(UI.cwd); t.appendChild(nf);
-  const sa = el('button', 'btn sm', 'Select all'); sa.onclick = () => { visibleItems().forEach(f => UI.sel.add(f)); render(); }; t.appendChild(sa);
+  const sa = el('button', 'btn sm', 'Select all'); sa.onclick = () => { pickItems(); visibleItems().forEach(f => UI.sel.add(f)); render(); }; t.appendChild(sa);
   const ds = el('button', 'btn sm', 'Deselect all');
-  ds.disabled = !UI.sel.size;
-  ds.onclick = () => { UI.sel.clear(); UI.cursor = null; render(); };
+  ds.disabled = !(UI.sel.size || UI.fsel.size);
+  ds.onclick = () => { clearSelections(); render(); };
   t.appendChild(ds);
   t.appendChild(el('div', 'spacer'));
   // Always rendered, disabled when there is nothing to act on, so the row never reflows.
-  const n = el('span', 'k selcount'); n.innerHTML = '<i>' + UI.sel.size + '</i> selected'; t.appendChild(n);
+  const nf2 = UI.fsel.size, ni = UI.sel.size;
+  const n = el('span', 'k selcount');
+  n.innerHTML = '<i>' + (nf2 || ni) + '</i> ' + (nf2 ? (nf2 === 1 ? 'folder' : 'folders') : 'selected');
+  t.appendChild(n);
   const mv = el('button', 'btn sm', 'Move to…');
-  mv.disabled = !UI.sel.size; mv.onclick = () => promptMove([...UI.sel]); t.appendChild(mv);
+  mv.disabled = !(nf2 || ni);
+  mv.onclick = () => nf2 ? promptMoveFolders(selFolders()) : promptMove([...UI.sel]);
+  t.appendChild(mv);
   const rm = el('button', 'btn sm danger', 'Remove');
-  rm.disabled = !UI.sel.size; rm.onclick = () => removeSelected(); t.appendChild(rm);
+  rm.disabled = !(nf2 || ni); rm.onclick = () => removeCurrentSelection(); t.appendChild(rm);
   t.appendChild(el('div', 'vsep'));
   const vw = el('button', 'btn sm ico');
   vw.innerHTML = PREFS.view === 'grid' ? ICO.rows : ICO.grid;
@@ -1673,6 +1740,73 @@ function renderTool() {
   vw.onclick = () => { PREFS.view = PREFS.view === 'grid' ? 'list' : 'grid'; render(); };
   t.appendChild(vw);
 }
+// Folders and favourites are selected separately: every existing action on UI.sel assumes
+// favourites, so a mixed selection would make "Remove" and "Move to..." ambiguous.
+// Picking one kind clears the other.
+function selectFolder(id, ev, order) {
+  if (ev.shiftKey && UI.flast && order) {
+    const a = order.indexOf(UI.flast), b = order.indexOf(id);
+    if (a >= 0 && b >= 0) order.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => UI.fsel.add(x));
+    else UI.fsel.add(id);
+  } else {
+    UI.fsel.has(id) ? UI.fsel.delete(id) : UI.fsel.add(id);
+    UI.flast = id;
+  }
+  UI.sel.clear();
+  // Keep every selected folder on screen: an invisible selection is one you cannot correct.
+  for (const sid of UI.fsel) {
+    let cur = folderById(sid);
+    let guard = 0;
+    while (cur && cur.parent && guard++ < 8) { UI.open.add(cur.parent); cur = folderById(cur.parent); }
+  }
+  UI.cursor = folderById(id);
+  render();
+}
+const selFolders = () => inTreeOrder([...UI.fsel].map(folderById).filter(Boolean));
+// Favourites and folders are mutually exclusive. Every path that builds a favourite
+// selection goes through here, so the invariant cannot drift as new paths are added.
+function pickItems() {
+  if (!UI.fsel.size) return;
+  UI.fsel.clear(); UI.flast = null;
+  document.querySelectorAll('#pFolders .tn.fsel').forEach(n => n.classList.remove('fsel'));
+  document.querySelectorAll('#list [data-kind="folder"].sel').forEach(n => n.classList.remove('sel'));
+}
+// Batches run in the order the tree shows, not the order the user happened to click,
+// so a group keeps its relative arrangement when it lands.
+function inTreeOrder(list) {
+  const rank = new Map(); let i = 0; const seen = new Set();
+  const walk = p => { for (const f of childFolders(p)) { if (seen.has(f.id)) continue; seen.add(f.id); rank.set(f.id, i++); walk(f.id); } };
+  walk('');
+  return list.slice().sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 1e9) - (rank.has(b.id) ? rank.get(b.id) : 1e9));
+}
+// When a folder and one of its descendants are both selected, only the outermost moves or
+// deletes - the inner one travels with it. Acting on both is meaningless and looks broken.
+const topLevelOnly = list => inTreeOrder(list.filter(f => !list.some(o => o.id !== f.id && isDescendant(f.id, o.id))));
+// Run a folder operation over a list, collecting refusals into one message instead of a toast storm.
+// Returns the number moved, and leaves exactly the folders that could not move selected,
+// so what stayed behind is visible on screen and not just described in a dialog.
+function folderBatch(label, list, fn) {
+  const failed = [];
+  let n = 0;
+  for (const f of list) {
+    try { if (fn(f) !== false) n++; else failed.push([f, 'it is already there']); }
+    catch (e) { failed.push([f, e.message]); }
+  }
+  UI.fsel = new Set(failed.map(([f]) => f.id));
+  UI.flast = null;
+  if (failed.length) {
+    const lines = failed.slice(0, 8).map(([f, why]) => '\u2022 ' + f.name + ' \u2014 ' + why).join('\n');
+    toast(n ? ('Moved ' + n + ', ' + failed.length + ' could not move') : 'Nothing could be moved', 'err');
+    modal(n ? 'Some folders stayed put' : 'Nothing moved', api => {
+      api.body.appendChild(note((n ? n + ' folder(s) moved. These did not:\n' : 'None of the folders could move:\n') +
+        lines + (failed.length > 8 ? '\n\u2026and ' + (failed.length - 8) + ' more' : '') +
+        '\nThey are still selected, so you can see which ones and try somewhere else.'));
+      api.btn('Close', c => c(), 'pri');
+    });
+  }
+  return n;
+}
+function clearSelections() { UI.sel.clear(); UI.fsel.clear(); UI.cursor = null; }
 function goUp() {
   if (!UI.cwd) return false;
   const f = folderById(UI.cwd);
@@ -1775,6 +1909,7 @@ function itemTile(f, idx) {
       if (a >= 0 && b >= 0) list.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => UI.sel.add(x));
     } else if (ev.ctrlKey || ev.metaKey) { UI.sel.has(f) ? UI.sel.delete(f) : UI.sel.add(f); UI.lastSel = f; }
     else { const only = UI.sel.size === 1 && UI.sel.has(f); UI.sel.clear(); if (!only) UI.sel.add(f); UI.lastSel = f; }
+    pickItems();
     UI.cursor = f; render();
   };
   r.ondblclick = () => editItem(f);
@@ -1787,6 +1922,7 @@ function itemTile(f, idx) {
 function folderTile(f, idx) {
   const r = el('div', 'card fold'); r.draggable = true; r.dataset.kind = 'folder'; r.dataset.id = f.id; r.dataset.idx = idx; r._folder = f;
   if (UI.cursor === f) r.classList.add('cursor');
+  if (UI.fsel.has(f.id)) r.classList.add('sel');
   const art = el('div', 'art');
   art.innerHTML = '<span class="fic">' + SVG.folder + '</span>';
   const tl = el('div', 'tl', f.name);
@@ -1794,7 +1930,11 @@ function folderTile(f, idx) {
   const n = itemsIn(f.id).length, sfs = childFolders(f.id).length;
   sub.append(el('span', '', n + ' item' + (n === 1 ? '' : 's') + (sfs ? ' · ' + sfs + ' sub' : '')));
   r.append(art, tl, sub);
-  r.onclick = ev => { if (ev.target.closest('button')) return; UI.cwd = f.id; UI.sel.clear(); UI.cursor = null; UI.open.add(f.id); render(); };
+  r.onclick = ev => {
+    if (ev.target.closest('button')) return;
+    if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return selectFolder(f.id, ev, childFolders(UI.cwd).map(x => x.id));
+    UI.cwd = f.id; clearSelections(); UI.open.add(f.id); render();
+  };
   r.oncontextmenu = e => folderMenu(e, f);
   dragSource(r, { kind: 'folder', id: f.id });
   folderDnd(r, f);
@@ -1808,6 +1948,7 @@ function sect(a, b) {
 function folderRow(f, idx) {
   const r = el('div', 'it fold'); r.draggable = true; r.dataset.kind = 'folder'; r.dataset.id = f.id; r.dataset.idx = idx; r._folder = f;
   if (UI.cursor === f) r.classList.add('cursor');
+  if (UI.fsel.has(f.id)) r.classList.add('sel');
   const h = el('span', 'hnd'); h.innerHTML = SVG.grip;
   const ic = el('span'); ic.innerHTML = SVG.folder; ic.style.color = 'var(--dir)';
   const lb = el('span', 'lbl', f.name);
@@ -1821,8 +1962,12 @@ function folderRow(f, idx) {
   );
   r.append(h, ic, lb, ct, acts);
   r.oncontextmenu = e => folderMenu(e, f);
-  r.ondblclick = () => { UI.cwd = f.id; UI.sel.clear(); UI.open.add(f.id); render(); };
-  r.onclick = e => { if (e.target.closest('button')) return; UI.cwd = f.id; UI.sel.clear(); UI.open.add(f.id); render(); };
+  r.ondblclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; UI.cwd = f.id; clearSelections(); UI.open.add(f.id); render(); };
+  r.onclick = e => {
+    if (e.target.closest('button')) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return selectFolder(f.id, e, childFolders(UI.cwd).map(x => x.id));
+    UI.cwd = f.id; clearSelections(); UI.open.add(f.id); render();
+  };
   dragSource(r, { kind: 'folder', id: f.id });
   folderDnd(r, f);
   return r;
@@ -1841,7 +1986,7 @@ function itemRow(f, idx) {
   if (searchingAll() && f.folder !== UI.cwd) {
     const where = el('button', 'tag where', f.folder ? pathOf(f.folder) : '/');
     where.title = 'Go to ' + (f.folder ? pathOf(f.folder) : 'Favorites');
-    where.onclick = ev => { ev.stopPropagation(); UI.q = ''; UI.sysFilter = ''; UI.cwd = f.folder; UI.sel = new Set([f]); UI.cursor = f; render(); };
+    where.onclick = ev => { ev.stopPropagation(); pickItems(); UI.q = ''; UI.sysFilter = ''; UI.cwd = f.folder; UI.sel = new Set([f]); UI.cursor = f; render(); };
     r.append(where);
   }
   const ty = f.type === 5 ? null : el('span', 'tag', TYPES[f.type] || ('t' + f.type));
@@ -1867,6 +2012,7 @@ function itemRow(f, idx) {
       const only = UI.sel.size === 1 && UI.sel.has(f);
       UI.sel.clear(); if (!only) UI.sel.add(f); UI.lastSel = f;
     }
+    pickItems();
     UI.cursor = f;
     render();
   };
@@ -1886,7 +2032,7 @@ function icon(svg, title, fn, cls) {
   b.onclick = e => { e.stopPropagation(); fn(e); };
   return b;
 }
-function pick(f) { if (!UI.sel.has(f)) { UI.sel.clear(); UI.sel.add(f); } }
+function pick(f) { pickItems(); if (!UI.sel.has(f)) { UI.sel.clear(); UI.sel.add(f); } }
 function renderStatus() {
   const s = $('#status'); s.innerHTML = '';
   const sz = outputSizes(), favSize = sz.fav, sideSize = sz.side;
@@ -2014,7 +2160,7 @@ function libRemove(entries) {
 function revealFav(entry) {
   const f = M.favs.find(x => x.rompath && normPath(x.rompath) === entry.np);
   if (!f) return toast('That game is not a favorite', 'err');
-  UI.q = ''; UI.sysFilter = ''; UI.cwd = f.folder; UI.sel = new Set([f]); UI.lastSel = f;
+  pickItems(); UI.q = ''; UI.sysFilter = ''; UI.cwd = f.folder; UI.sel = new Set([f]); UI.lastSel = f;
   selectTab('pFolders'); render();
   const row = [...document.querySelectorAll('#list [data-kind="item"]')].find(r => r._fav === f);
   if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center' });
@@ -2121,7 +2267,7 @@ let DRAG = null, DROP = null, MARKED = null, LINE = null, SPRING = 0, SPRUNG = n
 function paintDragging() {
   let set = null;
   if (DRAG && DRAG.kind === 'items') set = new Set(DRAG.favs);
-  else if (DRAG && DRAG.kind === 'folder') set = new Set([folderById(DRAG.id)]);
+  else if (DRAG && DRAG.kind === 'folder') set = new Set((DRAG.ids || [DRAG.id]).map(folderById));
   document.querySelectorAll('#list [data-kind]').forEach(r => {
     const obj = r._fav || r._folder;
     r.classList.toggle('dragging', !!(set && obj && set.has(obj)));
@@ -2130,9 +2276,12 @@ function paintDragging() {
 function dragSource(node, payload) {
   node.addEventListener('dragstart', e => {
     if (payload.kind === 'item') {
-      if (!UI.sel.has(payload.fav)) { UI.sel.clear(); UI.sel.add(payload.fav); syncSel(); }
+      if (!UI.sel.has(payload.fav) || UI.fsel.size) { pickItems(); UI.sel.clear(); UI.sel.add(payload.fav); syncSel(); renderTool(); }
       DRAG = { kind: 'items', favs: [...UI.sel] };
-    } else DRAG = { kind: 'folder', id: payload.id };
+    } else {
+      const ids = UI.fsel.has(payload.id) ? [...UI.fsel] : [payload.id];
+      DRAG = { kind: 'folder', id: payload.id, ids };
+    }
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', payload.kind);
     paintDragging();
@@ -2157,6 +2306,19 @@ function showLine(rect, after, left) {
   LINE.style.height = '2px';
   LINE.style.display = 'block';
 }
+let HINT = null;
+function dragHint(text) {
+  if (!HINT) { HINT = el('div', 'draghint'); document.body.appendChild(HINT); }
+  if (!text) { HINT.style.display = 'none'; return; }
+  HINT.textContent = text;
+  HINT.style.display = 'block';
+}
+// Why can't this drag land here? Says the first real reason among the folders being moved.
+function refusalReason(dest) {
+  const list = dragTop();
+  for (const f of list) { const why = folderWhyNot(f, dest); if (why) return why; }
+  return '';
+}
 function showVLine(rect, after) {
   if (!LINE) { LINE = el('div', 'dropline'); document.body.appendChild(LINE); }
   LINE.style.left = ((after ? rect.right : rect.left) - 1) + 'px';
@@ -2166,28 +2328,88 @@ function showVLine(rect, after) {
   LINE.style.display = 'block';
 }
 function clearMarks() {
-  hidePop();
+  hidePop(); dragHint('');
+  document.querySelectorAll('.nodrop').forEach(n => n.classList.remove('nodrop'));
   if (MARKED) { MARKED.classList.remove('dropinto'); MARKED = null; }
   if (LINE) LINE.style.display = 'none';
   clearTimeout(SPRING); SPRUNG = null;
   DROP = null;
 }
 // Top and bottom slivers reorder; the middle drops inside.
-function zoneOf(e, node, edges) {
+function zoneOf(e, node, edges, maxEdge) {
   const r = node.getBoundingClientRect();
   if (!edges) return { z: 'into', r };
-  const edge = Math.max(5, Math.min(10, r.height * 0.3));
+  const edge = Math.max(4, Math.min(maxEdge || 10, r.height * 0.3));
   if (e.clientY - r.top < edge) return { z: 'before', r };
   if (r.bottom - e.clientY < edge) return { z: 'after', r };
   return { z: 'into', r };
 }
-const ok = e => { e.preventDefault(); e.dataTransfer.dropEffect = DRAG && DRAG.kind === 'lib' ? 'copy' : 'move'; };
+const ok = e => {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = DRAG && DRAG.kind === 'lib' ? 'copy' : 'move';
+  if (e.currentTarget && e.currentTarget.classList) e.currentTarget.classList.remove('nodrop');
+  dragHint('');
+};
+// Deliberately does NOT preventDefault: the drop stays impossible, but the row says why.
+function refuse(node, why) {
+  if (!why) return;
+  document.querySelectorAll('.nodrop').forEach(n => { if (n !== node) n.classList.remove('nodrop'); });
+  node.classList.add('nodrop');
+  dragHint(why);
+}
 // A folder may only sit beside a row whose parent is not itself or one of its descendants.
-const canSitBeside = f => !(f.parent && (f.parent === DRAG.id || isDescendant(f.parent, DRAG.id)));
+const ids0 = d => d.ids || [d.id];
+const dragIds = () => (DRAG && DRAG.kind === 'folder') ? (DRAG.ids || [DRAG.id]) : [];
+function besideWhyNot(t) {
+  const dest = t.parent;
+  for (const id of dragIds())
+    if (dest && (dest === id || isDescendant(dest, id)))
+      return 'that is inside \u201c' + ((folderById(id) || {}).name || 'it') + '\u201d';
+  let first = '';
+  for (const f of dragTop()) {
+    if (f.parent === dest) return '';        // already a sibling: reordering is always allowed
+    const why = folderWhyNot(f, dest);
+    if (!why) return '';                     // at least one of them can land here
+    if (!first) first = why;
+  }
+  return first;
+}
+const insideDrag = target => dragIds().some(id => id === target || isDescendant(target, id));
+// Would this folder actually land in that destination? Same rules moveFolder enforces,
+// checked without mutating, so a drop that cannot work is never offered as a target.
+function folderWhyNot(f, dest) {
+  if (!f) return 'that folder is gone';
+  if (f.parent === dest) return '\u201c' + f.name + '\u201d is already here';
+  if (dest === f.id) return 'a folder cannot hold itself';
+  if (isDescendant(dest, f.id)) return 'that is inside \u201c' + f.name + '\u201d';
+  const dd = depthOf(dest);
+  if (dd < 0) return 'that folder is damaged \u2014 run Repair';
+  const own = depthOf(f.id);
+  const deep = own < 0 ? 0 : Math.max(...subtreeIds(f.id).map(x => depthOf(x))) - own;
+  if (dd + 1 + deep > 3) return deep
+    ? '\u201c' + f.name + '\u201d has subfolders of its own, and MainUI allows only three levels'
+    : 'MainUI allows only three levels of folders';
+  if (M.folders.some(x => x.parent === dest && x.name === f.name && x.id !== f.id))
+    return 'a folder called \u201c' + f.name + '\u201d is already there';
+  // same 255-byte path ceiling moveFolder enforces, measured without moving anything
+  const base = dest ? pathOf(dest) : '';
+  const ownPath = pathOf(f.id);
+  const cut = ownPath.lastIndexOf('/' + f.name);
+  for (const d of subtreeIds(f.id)) {
+    const tail = pathOf(d).slice(cut < 0 ? 0 : cut);
+    if (bytes(base + tail) > 255) return 'the resulting folder path would pass 255 bytes';
+  }
+  return '';
+}
+const folderFits = (f, dest) => !folderWhyNot(f, dest);
+// Check the folders that will actually be moved: a selection is collapsed to its
+// outermost members first, so an inner one must not light up a target on their behalf.
+const dragTop = () => topLevelOnly(dragIds().map(folderById).filter(Boolean));
+const anyFolderFits = dest => dragTop().some(f => folderFits(f, dest));
 // Dropping something where it already lives changes nothing, so don't offer it as a target.
 function pointlessInto(folderId) {
   if (!DRAG) return true;
-  if (DRAG.kind === 'folder') { const f = folderById(DRAG.id); return !!f && f.parent === folderId; }
+  if (DRAG.kind === 'folder') return dragIds().every(id => { const f = folderById(id); return !!f && f.parent === folderId; });
   if (DRAG.kind === 'items') return DRAG.favs.every(f => f.folder === folderId);
   return false;                                   // library drags always add something
 }
@@ -2199,12 +2421,17 @@ function onDrop(node) {
 function intoTarget(node, folderId) {
   node.addEventListener('dragover', e => {
     if (!DRAG) return;
-    if (DRAG.kind === 'folder' && (DRAG.id === folderId || isDescendant(folderId, DRAG.id))) return;
-    if (pointlessInto(folderId)) return;
+    if (DRAG.kind === 'folder' && (insideDrag(folderId) || !anyFolderFits(folderId)))
+      return refuse(node, refusalReason(folderId));
+    if (pointlessInto(folderId)) return refuse(node, refusalReason(folderId));
     ok(e); if (LINE) LINE.style.display = 'none';
     mark(node); DROP = { op: 'into', folder: folderId };
   });
-  node.addEventListener('dragleave', e => { if (MARKED === node && !node.contains(e.relatedTarget)) mark(null); });
+  node.addEventListener('dragleave', e => {
+    if (node.contains(e.relatedTarget)) return;
+    node.classList.remove('nodrop'); dragHint('');
+    if (MARKED === node) mark(null);
+  });
   onDrop(node);
 }
 // A folder row in the main list: three zones for folders, whole-row "into" for items.
@@ -2215,20 +2442,25 @@ function folderDnd(node, f) {
       if (pointlessInto(f.id)) return;
       ok(e); if (LINE) LINE.style.display = 'none'; mark(node); DROP = { op: 'into', folder: f.id }; return;
     }
-    if (DRAG.id === f.id) return;
+    if (dragIds().includes(f.id)) return;
     const { z, r } = zoneOf(e, node, true);
     if (z === 'into') {
-      if (isDescendant(f.id, DRAG.id) || pointlessInto(f.id)) return;
+      if (insideDrag(f.id) || pointlessInto(f.id) || !anyFolderFits(f.id)) return refuse(node, refusalReason(f.id));
       ok(e); if (LINE) LINE.style.display = 'none';
       mark(node); DROP = { op: 'into', folder: f.id };
     } else {
-      if (!canSitBeside(f)) return;
+      const whyBeside = besideWhyNot(f);
+      if (whyBeside) return refuse(node, whyBeside);
       ok(e); mark(null);
       showLine(r, z === 'after', r.left + 6);
       DROP = { op: 'order', target: f.id, after: z === 'after' };
     }
   });
-  node.addEventListener('dragleave', e => { if (MARKED === node && !node.contains(e.relatedTarget)) mark(null); });
+  node.addEventListener('dragleave', e => {
+    if (node.contains(e.relatedTarget)) return;
+    node.classList.remove('nodrop'); dragHint('');
+    if (MARKED === node) mark(null);
+  });
   onDrop(node);
 }
 // An item row: items reorder around it; folders never mix in, MainUI always lists folders first.
@@ -2248,11 +2480,12 @@ function treeDnd(node, id, depth) {
   node.addEventListener('dragover', e => {
     if (!DRAG) return;
     const root = id === '';
-    if (DRAG.kind === 'folder' && DRAG.id === id) return;
-    const { z, r } = zoneOf(e, node, !root && DRAG.kind === 'folder');
+    if (DRAG.kind === 'folder' && dragIds().includes(id)) return;
+    // Tree rows are short. Keep the reorder slivers thin so "drop inside" is the easy target.
+    const { z, r } = zoneOf(e, node, !root && DRAG.kind === 'folder', 6);
     if (z === 'into') {
-      if (DRAG.kind === 'folder' && isDescendant(id, DRAG.id)) return;
-      if (pointlessInto(id)) return;
+      if (DRAG.kind === 'folder' && (insideDrag(id) || !anyFolderFits(id))) return refuse(node, refusalReason(id));
+      if (pointlessInto(id)) return refuse(node, refusalReason(id));
       ok(e); if (LINE) LINE.style.display = 'none';
       mark(node); DROP = { op: 'into', folder: id };
       if (SPRUNG !== id) {                                   // hover a closed folder to open it
@@ -2262,14 +2495,18 @@ function treeDnd(node, id, depth) {
       }
     } else {
       const f = folderById(id);
-      if (!f || !canSitBeside(f)) return;
+      if (!f) return;
+      const whyBeside = besideWhyNot(f);
+      if (whyBeside) return refuse(node, whyBeside);
       ok(e); mark(null); clearTimeout(SPRING); SPRUNG = null;
       showLine(r, z === 'after', r.left + 7 + depth * 13);
       DROP = { op: 'order', target: id, after: z === 'after' };
     }
   });
   node.addEventListener('dragleave', e => {
-    if (MARKED === node && !node.contains(e.relatedTarget)) { mark(null); clearTimeout(SPRING); SPRUNG = null; }
+    if (node.contains(e.relatedTarget)) return;
+    node.classList.remove('nodrop'); dragHint('');
+    if (MARKED === node) { mark(null); clearTimeout(SPRING); SPRUNG = null; }
   });
   onDrop(node);
 }
@@ -2320,8 +2557,18 @@ function performDrop() {
         ' to ' + (dest ? pathOf(dest) : 'Favorites'));
     });
   }
-  if (z.op === 'into') return act('move folder', () => moveFolder(d.id, z.folder));
-  if (z.op === 'order') return act('reorder folder', () => reorderFolder(d.id, z.target, z.after));
+  const list = topLevelOnly(ids0(d).map(folderById).filter(Boolean));
+  // Drop the selection once it has been acted on. Keeping it means the next drag silently
+  // carries folders the user can no longer see, which is worse than losing the highlight.
+  if (z.op === 'into') return act('move folder', () => folderBatch('move', list, f => moveFolder(f.id, z.folder)) > 0);
+  if (z.op === 'order') return act('reorder folder', () => {
+    let after = z.after, target = z.target;
+    return folderBatch('move', list, f => {
+      const r = reorderFolder(f.id, target, after);
+      if (r !== false) { target = f.id; after = true; }
+      return r;
+    }) > 0;
+  });
 }
 // Drop a folder beside another: adopt that row's parent, then take the slot next to it.
 function reorderFolder(id, targetId, after) {
@@ -2460,7 +2707,10 @@ function confirmBox(title, msg, okLabel, fn, danger, skipKey) {
 function folderPicker(title, onPick, excludeSubtreeOf) {
   modal(title, api => {
     const tree = el('div', 'tree'); api.body.appendChild(tree);
+    const seen = new Set();
     const node = (id, name, depth) => {
+      if (depth > 8 || seen.has(id)) return;
+      seen.add(id);
       if (excludeSubtreeOf && (id === excludeSubtreeOf || isDescendant(id, excludeSubtreeOf))) return;
       const b = el('button', 'tn'); b.style.paddingLeft = (7 + depth * 14) + 'px';
       const ic = el('span'); ic.innerHTML = SVG.folder; ic.style.color = id === '' ? 'var(--fav)' : 'var(--dir)';
@@ -2506,6 +2756,46 @@ function promptRename(f) {
 function promptMove(favs) {
   folderPicker('Move ' + favs.length + ' item' + (favs.length > 1 ? 's' : '') + ' to…',
     id => act('move items', () => moveItems(favs, id, null)));
+}
+function promptMoveFolders(list) {
+  const top = topLevelOnly(list);
+  if (!top.length) return;
+  folderPicker('Move ' + top.length + ' folder' + (top.length > 1 ? 's' : '') + ' to…',
+    dest => promptMoveFoldersTo(top, dest),
+    top.length === 1 ? top[0].id : null);
+}
+function removeSelectedFolders(deep) {
+  const list = topLevelOnly(selFolders()); if (!list.length) return;
+  const tot = list.reduce((a, f) => { const c = countInside(f.id); return { items: a.items + c.items, folders: a.folders + c.folders }; },
+    { items: 0, folders: 0 });
+  const many = list.length > 1;
+  if (deep) {
+    confirmBox('Delete ' + list.length + ' folder' + (many ? 's' : '') + ' and everything inside?',
+      'This removes ' + tot.items + ' favorite(s) and ' + tot.folders + ' subfolder(s), as well as the ' +
+      (many ? 'folders themselves' : 'folder itself') + '. The ROM files on the card are not touched, ' +
+      'and undo puts it all back.',
+      'Delete ' + (tot.items ? tot.items + ' favorites' : 'folders'), () => {
+        const ids = list.map(f => f.id);
+        UI.fsel.clear();
+        act('delete folders and items', () => { ids.forEach(id => deleteFolderDeep(id)); });
+      }, true);
+  } else {
+    confirmBox('Delete ' + list.length + ' folder' + (many ? 's' : '') + ', keeping the favorites?',
+      'The ' + tot.items + ' favorite(s) and ' + tot.folders + ' subfolder(s) inside move up a level. Nothing is removed.',
+      'Delete folder' + (many ? 's' : ''), () => {
+        const ids = list.map(f => f.id);
+        UI.fsel.clear();
+        act('delete folders', () => { ids.forEach(id => deleteFolder(id)); });
+      }, true);
+  }
+}
+// Delete key and the toolbar Remove button. The two selections are exclusive by
+// construction; if that ever fails, prefer the smaller, reversible action on favourites
+// rather than deleting folders and their contents.
+function removeCurrentSelection() {
+  if (UI.fsel.size && UI.sel.size) { UI.fsel.clear(); render(); }
+  if (UI.fsel.size) return removeSelectedFolders(true);
+  return removeSelected();
 }
 function removeSelected() {
   const n = UI.sel.size; if (!n) return;
@@ -2746,7 +3036,7 @@ function showOrphans() {
     }
     api.body.appendChild(list);
     api.btn('Close', c => c(), 'ghost');
-    api.btn('Select them', c => { c(); UI.sel = new Set(orph); UI.cwd = orph[0].folder; render(); }, '');
+    api.btn('Select them', c => { c(); pickItems(); UI.sel = new Set(orph); UI.cwd = orph[0].folder; render(); }, '');
     api.btn('Remove all ' + orph.length, c => { c(); act('remove missing', () => removeFavs(orph)); }, 'danger');
   });
 }
@@ -3356,6 +3646,7 @@ function focusRow(rows, i, extend) {
       const [a, b] = from <= i ? [from, i] : [i, from];
       for (let k = a; k <= b; k++) if (rows[k]._fav) UI.sel.add(rows[k]._fav);
     } else { UI.sel.clear(); UI.sel.add(row._fav); UI.lastSel = row._fav; }
+    pickItems();
   } else if (!extend) UI.sel.clear();
   render();
   const live = navRows()[i];
@@ -3644,10 +3935,10 @@ function wireApp() {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
       e.preventDefault();
       if (UI.tab === 'pLibrary' && UI.libView.length) { UI.libView.forEach(x => UI.libSel.add(x)); refreshLib(); }
-      else { visibleItems().forEach(f => UI.sel.add(f)); render(); }
+      else { pickItems(); visibleItems().forEach(f => UI.sel.add(f)); render(); }
       return;
     }
-    if (e.key === 'Delete' || e.key === 'Backspace') { if (UI.sel.size) { e.preventDefault(); removeSelected(); } return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { if (UI.sel.size || UI.fsel.size) { e.preventDefault(); removeCurrentSelection(); } return; }
     if (e.key === 'F2' && UI.sel.size === 1) { editItem([...UI.sel][0]); return; }
     if (!e.altKey && navKey(e)) return;
     if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -3657,8 +3948,8 @@ function wireApp() {
       return;
     }
     if (e.key === 'Escape') {
-      const busy = MENUS.length || UI.sel.size || UI.libSel.size || CLIP;
-      closeMenu(); clipClear(); UI.sel.clear(); UI.libSel.clear();
+      const busy = MENUS.length || UI.sel.size || UI.fsel.size || UI.libSel.size || CLIP;
+      closeMenu(); clipClear(); clearSelections(); UI.libSel.clear();
       if (busy) { render(); return; }
       if (UI.q) { UI.q = ''; render(); return; }
       goUp();
@@ -3797,7 +4088,10 @@ function menu(x, y, groups) {
 }
 const folderMenuTree = (onPick, exclude, currentId) => {
   const out = [];
+  const seen = new Set();
   const walk = (id, name, depth) => {
+    if (depth > 8 || seen.has(id)) return;
+    seen.add(id);
     if (exclude && (id === exclude || isDescendant(id, exclude))) return;
     out.push({
       label: '\u00a0'.repeat(depth * 2) + name,
@@ -3813,7 +4107,7 @@ const folderMenuTree = (onPick, exclude, currentId) => {
 };
 function itemMenu(e, f) {
   e.preventDefault(); e.stopPropagation();
-  if (!UI.sel.has(f)) { UI.sel.clear(); UI.sel.add(f); UI.lastSel = f; render(); }
+  if (!UI.sel.has(f) || UI.fsel.size) { pickItems(); UI.sel.clear(); UI.sel.add(f); UI.lastSel = f; render(); }
   const sel = [...UI.sel], n = sel.length;
   const many = n > 1 ? ' (' + n + ')' : '';
   const sys = systemOf(f);
@@ -3842,7 +4136,7 @@ function itemMenu(e, f) {
         fn: () => { UI.sortCase = !UI.sortCase; toast('Sorting is now ' + (UI.sortCase ? 'case sensitive' : 'NOCASE')); if (UI.tab === 'pTools') renderTools(); } }
     ] },
     '-',
-    { label: 'Select all ' + sys + ' here', icon: ICO.check, fn: () => { visibleItems().filter(x => systemOf(x) === sys).forEach(x => UI.sel.add(x)); render(); } },
+    { label: 'Select all ' + sys + ' here', icon: ICO.check, fn: () => { pickItems(); visibleItems().filter(x => systemOf(x) === sys).forEach(x => UI.sel.add(x)); render(); } },
     { label: 'Copy ROM path', icon: ICO.copy, disabled: n !== 1 || !f.rompath, fn: () => copyText(f.rompath) },
     '-',
     { label: 'Remove' + many, icon: ICO.trash, hint: 'Del', danger: true, fn: () => removeSelected() }
@@ -3850,6 +4144,7 @@ function itemMenu(e, f) {
 }
 function folderMenu(e, f) {
   e.preventDefault(); e.stopPropagation();
+  if (UI.fsel.size > 1 && UI.fsel.has(f.id)) return folderMultiMenu(e);
   const sibs = childFolders(f.parent), i = sibs.indexOf(f);
   menu(e.clientX, e.clientY, [
     { title: f.name.slice(0, 34) },
@@ -3864,18 +4159,51 @@ function folderMenu(e, f) {
     '-',
     { label: 'Move into folder', icon: ICO.folderIn, sub: () => folderMenuTree(id => act('move folder', () => moveFolder(f.id, id)), f.id, f.parent) },
     { label: 'Sort contents by name', icon: ICO.sort, fn: () => act('sort folder', () => { itemsIn(f.id).sort((a, b) => nameCmp(a.label, b.label)).forEach((x, k) => x.order = k); }) },
-    { label: 'Select everything inside', icon: ICO.check, fn: () => { UI.cwd = f.id; UI.sel = new Set(itemsIn(f.id)); render(); } },
+    { label: 'Select everything inside', icon: ICO.check, fn: () => { pickItems(); UI.cwd = f.id; UI.sel = new Set(itemsIn(f.id)); render(); } },
     '-',
     {
-      label: 'Delete folder', icon: ICO.trash, danger: true, fn: () => {
-        const n = itemsIn(f.id).length, s = childFolders(f.id).length;
-        if (!n && !s) return act('delete folder', () => deleteFolder(f.id));
-        confirmBox('Delete "' + f.name + '"?',
-          'Its ' + n + ' item(s) and ' + s + ' subfolder(s) move up to ' + (f.parent ? pathOf(f.parent) : 'Favorites') + '. No favorite is lost.',
+      label: 'Delete folder, keep the favorites', icon: ICO.trash, fn: () => {
+        const c = countInside(f.id);
+        if (!c.items && !c.folders) return act('delete folder', () => deleteFolder(f.id));
+        confirmBox('Delete "' + f.name + '", keeping the favorites?',
+          'Its ' + c.items + ' favorite(s) and ' + c.folders + ' subfolder(s) move up to ' +
+          (f.parent ? pathOf(f.parent) : 'Favorites') + '. Nothing is removed.',
           'Delete folder', () => act('delete folder', () => deleteFolder(f.id)), true);
+      }
+    },
+    {
+      label: 'Delete folder and everything inside', icon: ICO.trash, danger: true, hint: 'Del', fn: () => {
+        const c = countInside(f.id);
+        if (!c.items && !c.folders) return act('delete folder', () => deleteFolder(f.id));
+        confirmBox('Delete "' + f.name + '" and everything inside?',
+          'This removes ' + c.items + ' favorite(s) and ' + c.folders + ' subfolder(s) as well as the folder itself. ' +
+          'The ROM files on the card are not touched, and undo puts it all back.',
+          'Delete ' + (c.items ? c.items + ' favorites' : 'folder'),
+          () => act('delete folder and items', () => deleteFolderDeep(f.id)), true);
       }
     }
   ]);
+}
+function folderMultiMenu(e) {
+  const list = selFolders();
+  menu(e.clientX, e.clientY, [
+    { title: list.length + ' folders selected' },
+    { label: 'Move to folder', icon: ICO.folderIn, sub: () => folderMenuTree(dest => promptMoveFoldersTo(list, dest)) },
+    { label: 'Sort their contents by name', icon: ICO.sort, fn: () => act('sort folders', () => {
+        list.forEach(f => itemsIn(f.id).sort((a, b) => nameCmp(a.label, b.label)).forEach((x, k) => x.order = k)); }) },
+    '-',
+    { label: 'Deselect', icon: ICO.x, fn: () => { clearSelections(); render(); } },
+    { label: 'Delete folders, keep the favorites', icon: ICO.trash, fn: () => removeSelectedFolders(false) },
+    { label: 'Delete folders and everything inside', icon: ICO.trash, danger: true, hint: 'Del', fn: () => removeSelectedFolders(true) }
+  ]);
+}
+function promptMoveFoldersTo(list, dest) {
+  const top = topLevelOnly(list);
+  act('move folders', () => {
+    const n = folderBatch('move', top, f => moveFolder(f.id, dest));
+    if (!n) return false;
+    toast('Moved ' + n + ' folder' + (n > 1 ? 's' : '') + ' to ' + (dest ? pathOf(dest) : 'Favorites'));
+  });
 }
 function backgroundMenu(e) {
   if (e.target.closest('[data-kind]')) return;
@@ -3884,7 +4212,7 @@ function backgroundMenu(e) {
   menu(e.clientX, e.clientY, [
     { title: UI.cwd ? pathOf(UI.cwd) : 'Favorites' },
     { label: 'New folder…', icon: ICO.plus, fn: () => promptNewFolder(UI.cwd) },
-    { label: 'Select all here', icon: ICO.check, hint: '⌘A', disabled: !items.length, fn: () => { items.forEach(x => UI.sel.add(x)); render(); } },
+    { label: 'Select all here', icon: ICO.check, hint: '⌘A', disabled: !items.length, fn: () => { pickItems(); items.forEach(x => UI.sel.add(x)); render(); } },
     '-',
     { label: 'Sort items by name', icon: ICO.sort, disabled: !items.length, fn: () => sortItems('folder', 'label', 'asc') },
     { label: 'Sort items by system', icon: ICO.sort, disabled: !items.length, fn: () => sortItems('folder', 'system', 'asc') },
